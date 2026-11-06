@@ -1,0 +1,26 @@
+﻿# Java / Maven / Spring Boot
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+hs_err_pid*
+.iml
+*.hprof
+
+# Angular / Node
+**/node_modules/
+**/dist/
+**/.angular/
+.env
+.npm
+
+# IDEs (IntelliJ / VS Code)
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Sistema operativo
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
