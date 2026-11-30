@@ -53,8 +53,7 @@ adventure-book-app/
 
 * **Java 21+** and **Maven 3.9+** (or Maven Wrapper `./mvnw`)
 * **Node.js 20+** and **npm 10+**
-* **Docker & Docker Compose** (for PostgreSQL)
-
+* **Docker & Docker Compose** (for PostgreSQL and Keycloak (Optional))
 ## Getting Started
 
 ### 1. Start the Database
@@ -65,6 +64,17 @@ From the `backend` folder (or root directory):
 cd backend
 docker compose up -d
 ```
+
+or if you want to start also the  keycloak server
+
+```bash
+cd backend
+docker run -d --name adventure-keycloak -p 8080:8080 `
+  -e KEYCLOAK_ADMIN=admin `
+  -e KEYCLOAK_ADMIN_PASSWORD=admin `
+  quay.io/keycloak/keycloak:24.0.1 start-dev
+```
+
 
 ### 2. Run the Backend (Spring Boot)
 
@@ -114,3 +124,17 @@ With the backend running, execute the PowerShell verification script from the `b
 cd backend
 .\test-flow.ps1
 ```
+
+## Security and Authentication (Keycloak / JWT)
+
+By default, the application is configured to run **without Keycloak** in local development, allowing you to test books, JSON imports, and gameplay without depending on an active OAuth2/OIDC server on port `8080`.
+
+### 1. Mode Without Keycloak (Default)
+- **Backend (`application.properties`):** `app.security.jwt-enabled=false` by default. The API allows local requests without requiring a JWT token and does not block startup if Keycloak is stopped.
+- **Frontend (`main.ts` and `token.interceptor.ts`):** `check-sso` initialization falls back gracefully when Keycloak does not respond, attaches `Authorization: Bearer <token>` only when a token is present, and does not force an automatic redirect to Keycloak login on `401` responses.
+
+Default backend startup (without Keycloak):
+
+```powershell
+cd backend
+mvn spring-boot:run
