@@ -54,8 +54,6 @@ adventure-book-app/
 * **Java 21+** and **Maven 3.9+** (or Maven Wrapper `./mvnw`)
 * **Node.js 20+** and **npm 10+**
 * **Docker & Docker Compose** (for PostgreSQL and Keycloak (Optional))
-* **Docker & Docker Compose** (for PostgreSQL)
-
 ## Getting Started
 
 ### 1. Start the Database
