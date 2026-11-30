@@ -31,4 +31,14 @@ public interface BookSectionRepository extends JpaRepository<BookSectionEntity, 
 	 * @return an optional containing the section entity
 	 */
 	Optional<BookSectionEntity> findByBookIdAndSectionNumber(Long bookId, Integer sectionNumber);
+
+	/**
+	 * Finds the first section of a given type (e.g. BEGIN) ordered by section number.
+	 */
+	Optional<BookSectionEntity> findFirstByBookIdAndTypeOrderBySectionNumberAsc(Long bookId, String type);
+
+	/**
+	 * Fallback to find the lowest-numbered section of a book.
+	 */
+	Optional<BookSectionEntity> findFirstByBookIdOrderBySectionNumberAsc(Long bookId);
 }

@@ -72,7 +72,7 @@ public class BookService {
 	public BookResponseDto createBook(CreateBookRequestDto requestDto) {
 		BookEntity bookEntity = bookMapper.toEntity(requestDto);
 
-		//bookUtils.validateBook(bo);
+		validateBook(bookEntity);
 		BookEntity saved = bookUtils.saveBook(bookEntity);
 		return bookMapper.toDto(saved);
 	}
@@ -117,6 +117,8 @@ public class BookService {
 						SectionChoiceEntity choice = new SectionChoiceEntity();
 						choice.setChoiceText(optDto.text());
 						choice.setNextSectionNumber(optDto.gotoId());
+						choice.setConsequenceType(optDto.consequenceType());
+						choice.setConsequenceValue(optDto.consequenceValue());
 						section.addChoice(choice);
 					});
 				}

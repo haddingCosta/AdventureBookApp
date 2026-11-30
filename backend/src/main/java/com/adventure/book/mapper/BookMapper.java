@@ -113,6 +113,8 @@ public class BookMapper {
 						SectionChoiceEntity choice = new SectionChoiceEntity();
 						choice.setChoiceText(optDto.text());
 						choice.setNextSectionNumber(optDto.gotoId());
+						choice.setConsequenceType(optDto.consequenceType());
+						choice.setConsequenceValue(optDto.consequenceValue());
 						section.getChoices().add(choice);
 					});
 				}
