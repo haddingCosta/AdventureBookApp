@@ -125,23 +125,23 @@ cd backend
 .\test-flow.ps1
 ```
 
-## Segurança e Autenticação (Keycloak / JWT)
+## Security and Authentication (Keycloak / JWT)
 
-Por omissão, a aplicação está configurada para funcionar **sem Keycloak** em ambiente de desenvolvimento local, permitindo testar livros, importação e *gameplay* sem depender de um servidor OAuth2/OIDC ativo na porta `8080`.
+By default, the application is configured to run **without Keycloak** in local development, allowing you to test books, JSON imports, and gameplay without depending on an active OAuth2/OIDC server on port `8080`.
 
-### 1. Modo sem Keycloak (Padrão)
-* **Backend (`application.properties`):** `app.security.jwt-enabled=false` por omissão. A API permite os pedidos locais sem exigir token JWT e não bloqueia o arranque caso o Keycloak esteja desligado.
-* **Frontend (`main.ts` e `token.interceptor.ts`):** o arranque em `check-sso` faz *fallback* gracioso quando o Keycloak não responde, anexa `Authorization: Bearer <token>` apenas se existir token e não força redirecionamento automático para o login do Keycloak em respostas `401`.
+### 1. Mode Without Keycloak (Default)
+- **Backend (`application.properties`):** `app.security.jwt-enabled=false` by default. The API allows local requests without requiring a JWT token and does not block startup if Keycloak is stopped.
+- **Frontend (`main.ts` and `token.interceptor.ts`):** `check-sso` initialization falls back gracefully when Keycloak does not respond, attaches `Authorization: Bearer <token>` only when a token is present, and does not force an automatic redirect to Keycloak login on `401` responses.
 
-Arranque padrão do backend (sem Keycloak):
+Default backend startup (without Keycloak):
 
 ```powershell
 cd backend
-.\mvnw.cmd spring-boot:run
+mvn spring-boot:run
 
-### 2. Arrancar COM Keycloak ativo
+### 2. Starting WITH Keycloak Active
 
-Quando tiveres o Keycloak a correr (por exemplo em `http://localhost:8080/realms/adventure-realm`), podes ativar a validação de JWT diretamente na linha de comando sem mexer no `application.properties`:
+When Keycloak is running (for example at `http://localhost:8080/realms/adventure-realm`), you can enable JWT validation directly from the command line without modifying `application.properties`:
 
 ```powershell
 cd backend
