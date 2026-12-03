@@ -1,0 +1,25 @@
+/* Main container layout for the import view */
+.import-container {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 400px;
+}
+
+/* Feedback message base styling */
+.feedback-message {
+  margin-top: 10px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+/* Success state text color (Green) */
+.success-text {
+  color: #28a745;
+}
+
+/* Error state text color (Red) */
+.error-text {
+  color: #dc3545;
+}

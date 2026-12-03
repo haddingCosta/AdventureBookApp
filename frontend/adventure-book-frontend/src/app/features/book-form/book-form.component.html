@@ -1,0 +1,85 @@
+<div class="form-container">
+  <h2>{{ isEditMode ? 'Edit Book' : 'Create New Book' }}</h2>
+
+  <form [formGroup]="bookForm" (ngSubmit)="onSubmit()">
+    
+    <!-- Title -->
+    <div class="form-group">
+      <label>Title *</label>
+      <input type="text" formControlName="title" placeholder="Enter book title" />
+    </div>
+
+    <!-- Author -->
+    <div class="form-group">
+      <label>Author *</label>
+      <input type="text" formControlName="author" placeholder="Enter author name" />
+    </div>
+
+    <!-- Description -->
+    <div class="form-group">
+      <label>Description</label>
+      <textarea formControlName="description" rows="3" placeholder="Enter book description"></textarea>
+    </div>
+
+    <!-- Sections -->
+    <div class="sections-container">
+      <h3>Adventure Sections</h3>
+      <button type="button" class="btn btn-secondary" (click)="addSection()">+ Add Section</button>
+
+      <div formArrayName="sections">
+        <div *ngFor="let sectionGroup of sections.controls; let i = index" [formGroupName]="i" class="section-card">
+          <h4>Section #{{ i + 1 }}</h4>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Section Number *</label>
+              <input type="number" formControlName="sectionNumber" />
+            </div>
+
+            <div class="form-group">
+              <label>Section Type *</label>
+              <select formControlName="type">
+                <option value="BEGIN">BEGIN</option>
+                <option value="NODE">NODE</option>
+                <option value="END">END</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Content / Story Text *</label>
+            <textarea formControlName="content" rows="3" placeholder="Describe the scene..."></textarea>
+          </div>
+
+          <!-- Options Sub-Array -->
+          <div class="options-container">
+            <h5>Options / Choices</h5>
+            <button type="button" class="btn btn-sm btn-secondary" (click)="addOption(i)">+ Add Option</button>
+
+            <div formArrayName="options">
+              <div *ngFor="let optGroup of getOptions(i).controls; let j = index" [formGroupName]="j" class="option-row">
+                <input id="choiceText" type="text" formControlName="text" placeholder="Option text (e.g., You try to open the door)" />
+                <input type="number" formControlName="gotoId" placeholder="Target ID" style="width: 100px;" />
+                <button type="button" class="btn btn-danger btn-sm" (click)="removeOption(i, j)">X</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-danger mt-2" (click)="removeSection(i)">Remove Section</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions" style="display: flex; gap: 10px; margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()">
+          Cancel / Back
+        </button>
+        
+        <button type="submit" class="btn btn-primary" [disabled]="bookForm.invalid">
+          {{ isEditMode ? 'Update Book' : 'Create Book' }}
+        </button>
+      </div>
+
+  </form>
+</div>

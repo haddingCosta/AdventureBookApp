@@ -1,0 +1,59 @@
+<div class="book-container">
+  <div class="header-actions">
+    <h2>The Adventure Library</h2>
+    <button class="btn btn-primary" (click)="onCreateBook()">+ Create New Book</button>
+  </div>
+
+  <div class="filters-bar" style="display: flex; gap: 12px; margin: 16px 0;">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      placeholder="Search by title, author or description..."
+      style="flex: 1; padding: 8px;"
+    />
+    <select [(ngModel)]="statusFilter" style="padding: 8px;">
+      <option value="ALL">All Books</option>
+      <option value="PUBLISHED">Published Only</option>
+      <option value="DRAFT">Drafts Only</option>
+    </select>
+  </div>
+
+  <h3>Showing {{ filteredBooks.length }} of {{ books.length }} adventures</h3>
+
+  <table class="book-table" *ngIf="filteredBooks.length > 0; else noBooks">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let book of filteredBooks">
+        <td>{{ book.id }}</td>
+        <td>{{ book.title }}</td>
+        <td>{{ book.author }}</td>
+        <td>
+          <span [class.badge-published]="book.isPublished" [class.badge-draft]="!book.isPublished">
+            {{ book.isPublished ? 'Published' : 'Draft' }}
+          </span>
+        </td>
+        <td class="action-buttons" style="display: flex; gap: 8px;">
+          <button class="btn btn-primary" (click)="onPlayBook(book.id)">Play</button>
+          <button class="btn btn-secondary" (click)="onEditBook(book.id)">Edit</button>
+          <button
+            [class]="book.isPublished ? 'btn btn-warning' : 'btn btn-success'"
+            (click)="onTogglePublish(book)">
+            {{ book.isPublished ? 'Unpublish' : 'Publish' }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ng-template #noBooks>
+    <p>No adventure books match your filter.</p>
+  </ng-template>
+</div>

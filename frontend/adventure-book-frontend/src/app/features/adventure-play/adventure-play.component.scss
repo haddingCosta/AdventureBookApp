@@ -1,0 +1,102 @@
+.gameplay-wrapper {
+  max-width: 820px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+}
+
+.gameplay-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  margin-bottom: 1.25rem;
+
+  .book-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    h2 {
+      margin: 0;
+    }
+  }
+
+  .status-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .badge {
+    font-size: 0.85rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.06);
+
+    &.badge-hp {
+      font-weight: 600;
+
+      &.low-hp {
+        color: #c62828;
+        background: rgba(198, 40, 40, 0.12);
+      }
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+
+.section-body {
+  line-height: 1.7;
+  margin-bottom: 1.75rem;
+}
+
+.choices-section {
+  .choices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .choice-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    padding: 0.9rem 1.1rem;
+    cursor: pointer;
+
+    .choice-consequence {
+      margin-top: 0.25rem;
+      opacity: 0.8;
+    }
+  }
+}
+
+.adventure-end {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border-radius: 6px;
+  background: rgba(46, 125, 50, 0.08);
+
+  &.defeat {
+    background: rgba(198, 40, 40, 0.08);
+  }
+}
+
+.status-banner {
+  color: #2e7d32;
+  margin: 0.5rem 0;
+}
+
+.error-banner {
+  color: #c62828;
+  margin: 0.5rem 0;
+}

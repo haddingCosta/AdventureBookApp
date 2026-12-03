@@ -1,0 +1,54 @@
+/* Main container layout for home dashboard */
+.home-container {
+    padding: 40px 20px;
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+  
+    h2 {
+      font-size: 28px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+  
+    p {
+      color: #666;
+      margin-bottom: 30px;
+    }
+  }
+  
+  /* Grid layout for dashboard navigation cards */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  
+  /* Individual navigation card styling */
+  .card {
+    background: #fdfdfd;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 25px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+  
+    h3 {
+      color: #0056b3;
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+  
+    p {
+      font-size: 14px;
+      color: #555;
+      margin: 0;
+    }
+  }

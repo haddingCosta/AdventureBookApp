@@ -1,0 +1,12 @@
+<div class="import-container">
+    <h2>Import Adventure JSON</h2>
+    
+    <!-- File input selection -->
+    <input type="file" (change)="onFileSelected($event)" accept=".json" />
+    <button (click)="uploadFile()" [disabled]="!selectedFile">Upload</button>
+  
+    <!-- Conditional feedback message display -->
+    <div *ngIf="uploadMessage" [class.error-text]="isError" [class.success-text]="!isError" class="feedback-message">
+      {{ uploadMessage }}
+    </div>
+  </div>
