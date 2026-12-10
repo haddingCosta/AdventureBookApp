@@ -1,3 +1,5 @@
 $kind: collection
 variables:
   bookId: ""
+  username: ""
+  password: ""

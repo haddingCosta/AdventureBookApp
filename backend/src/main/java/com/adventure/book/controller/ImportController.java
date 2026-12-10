@@ -1,7 +1,7 @@
 package com.adventure.book.controller;
 
 import com.adventure.book.dto.AdventureImportDto;
-import com.adventure.book.dto.BookResponseDto;
+import com.adventure.book.dto.responses.BookResponseDto;
 import com.adventure.book.service.AdventureService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;

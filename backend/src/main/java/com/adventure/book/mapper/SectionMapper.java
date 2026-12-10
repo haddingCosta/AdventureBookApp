@@ -1,0 +1,87 @@
+package com.adventure.book.mapper;
+
+import com.adventure.book.dto.BookSectionDto;
+import com.adventure.book.dto.ConsequenceDto;
+import com.adventure.book.dto.requests.CreateChoiceRequestDto;
+import com.adventure.book.dto.requests.CreateSectionRequestDto;
+import com.adventure.book.dto.SectionOptionDto;
+import com.adventure.book.dto.responses.SectionResponseDto;
+import com.adventure.book.model.BookEntity;
+import com.adventure.book.model.BookSectionEntity;
+import com.adventure.book.model.ConsequenceEntity;
+import com.adventure.book.model.SectionOptionEntity;
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Function;
+import org.springframework.stereotype.Component;
+
+@Component
+public class SectionMapper {
+
+	public BookSectionEntity toSectionEntity(CreateSectionRequestDto request, BookEntity book) {
+		BookSectionEntity section = new BookSectionEntity();
+		section.setBook(book);
+		section.setNumber(request.number());
+		section.setText(request.text());
+		section.setType(request.type());
+		return section;
+	}
+
+	public SectionOptionEntity toOptionEntity(
+		CreateChoiceRequestDto request,
+		BookSectionEntity section,
+		BookSectionEntity nextSection
+	) {
+		SectionOptionEntity option = new SectionOptionEntity();
+		option.setSection(section);
+		option.setNextSection(nextSection);
+		option.setDescription(request.description());
+		option.setType(request.type());
+		return option;
+	}
+
+	public BookSectionDto toSectionDto(BookSectionEntity entity) {
+		return new BookSectionDto(
+			entity.getId(),
+			entity.getBook() != null ? entity.getBook().getId() : null,
+			entity.getNumber(),
+			entity.getText(),
+			entity.getType(),
+			mapList(entity.getOptions(), this::toOptionDto)
+		);
+	}
+
+	public SectionResponseDto toSectionResponseDto(BookSectionEntity entity) {
+		return new SectionResponseDto(
+			entity.getId(),
+			entity.getBook() != null ? entity.getBook().getId() : null,
+			entity.getNumber(),
+			entity.getText(),
+			entity.getType(),
+			mapList(entity.getOptions(), this::toOptionDto)
+		);
+	}
+
+	public SectionOptionDto toOptionDto(SectionOptionEntity entity) {
+		return new SectionOptionDto(
+			entity.getId(),
+			entity.getNextSection() != null ? entity.getNextSection().getId() : null,
+			entity.getDescription(),
+			entity.getType(),
+			mapList(entity.getConsequences(), this::toConsequenceDto)
+		);
+	}
+
+	public ConsequenceDto toConsequenceDto(ConsequenceEntity entity) {
+		return new ConsequenceDto(
+			entity.getId(),
+			entity.getText(),
+			entity.getValue(),
+			entity.getType()
+		);
+	}
+
+	private <T, R> List<R> mapList(Collection<T> items, Function<T, R> mapper) {
+		return items == null || items.isEmpty() ? List.of() : items.stream().map(mapper).toList();
+	}
+}

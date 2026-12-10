@@ -1,7 +1,7 @@
 package com.adventure.book.controller;
 
-import com.adventure.book.dto.MakeChoiceRequestDto;
-import com.adventure.book.dto.PlaySectionResponseDto;
+import com.adventure.book.dto.requests.MakeChoiceRequestDto;
+import com.adventure.book.dto.responses.PlaySectionResponseDto;
 import com.adventure.book.dto.UserProgressDto;
 import com.adventure.book.service.AdventureGameplayService;
 import jakarta.validation.Valid;

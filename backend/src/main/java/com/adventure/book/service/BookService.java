@@ -1,18 +1,14 @@
 package com.adventure.book.service;
 
-import com.adventure.book.dto.BookResponseDto;
-import com.adventure.book.dto.BookSectionDto;
-import com.adventure.book.dto.CreateBookRequestDto;
-import com.adventure.book.dto.CreateChoiceRequestDto;
-import com.adventure.book.dto.CreateSectionRequestDto;
-import com.adventure.book.dto.SectionResponseDto;
+import com.adventure.book.dto.responses.BookResponseDto;
+import com.adventure.book.dto.requests.CreateBookRequestDto;
+import com.adventure.book.dto.requests.UpdateBookRequestDto;
 import com.adventure.book.mapper.BookMapper;
 import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;
 import com.adventure.book.model.SectionOptionEntity;
 import com.adventure.book.repository.BookRepository;
 import com.adventure.book.repository.BookSectionRepository;
-import com.adventure.book.repository.SectionOptionRepository;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
@@ -24,7 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Manages book lifecycle operations, section/option authoring, structural validation,
+ * Manages book lifecycle operations, structural validation before publishing,
  * and publication state transitions.
  */
 @Service
@@ -36,9 +32,9 @@ public class BookService {
 
 	private final BookRepository bookRepository;
 	private final BookSectionRepository sectionRepository;
-	private final SectionOptionRepository optionRepository;
 	private final BookMapper bookMapper;
 	private final BookStructureValidator bookStructureValidator;
+	private final BookPublicationPolicy publicationPolicy;
 
 	/**
 	 * Returns a paginated list of all books.
@@ -55,30 +51,25 @@ public class BookService {
 	}
 
 	/**
-	 * Creates a new book persisted with published=false by default and 10 HP fallback.
+	 * Creates a new book persisted with published=false by default and fallback initial health.
 	 */
 	@Transactional
 	public BookResponseDto create(CreateBookRequestDto request) {
 		BookEntity entity = bookMapper.toEntity(request);
-		if (entity.getInitialHealth() == null) {
-			entity.setInitialHealth(DEFAULT_INITIAL_HEALTH);
-		}
-		// New books always start unpublished until explicitly validated and published.
+		applyInitialHealthFallback(entity);
 		entity.setPublished(false);
 		return bookMapper.toResponseDto(bookRepository.save(entity));
 	}
 
 	/**
-	 * Updates book metadata and resets published state to false so changes require re-publication.
+	 * Updates book metadata and resets published state so changes require re-publication.
 	 */
 	@Transactional
-	public BookResponseDto update(UUID bookId, CreateBookRequestDto request) {
+	public BookResponseDto update(UUID bookId, UpdateBookRequestDto request) {
 		BookEntity book = getBookOrThrow(bookId);
 		bookMapper.updateEntity(book, request);
-		if (book.getInitialHealth() == null) {
-			book.setInitialHealth(DEFAULT_INITIAL_HEALTH);
-		}
-		book.setPublished(false);
+		applyInitialHealthFallback(book);
+		publicationPolicy.unpublishOnContentChange(book);
 		return bookMapper.toResponseDto(bookRepository.save(book));
 	}
 
@@ -118,73 +109,12 @@ public class BookService {
 		bookRepository.delete(getBookOrThrow(bookId));
 	}
 
-	/**
-	 * Lists sections of a book ordered by section number.
-	 */
-	public Page<BookSectionDto> findSections(UUID bookId, Pageable pageable) {
-		getBookOrThrow(bookId);
-		return sectionRepository.findByBookIdOrderByNumberAsc(bookId, pageable).map(bookMapper::toSectionDto);
-	}
-
-	/**
-	 * Adds a new section to a book and unpublishes the book if it was previously published.
-	 */
-	@Transactional
-	public SectionResponseDto addSection(UUID bookId, CreateSectionRequestDto request) {
-		BookEntity book = getBookOrThrow(bookId);
-		BookSectionEntity section = new BookSectionEntity();
-		section.setBook(book);
-		section.setNumber(request.number());
-		section.setText(request.text());
-		section.setType(request.type());
-		BookSectionEntity savedSection = sectionRepository.save(section);
-
-		unpublishIfNeeded(book);
-		return bookMapper.toSectionResponseDto(savedSection);
-	}
-
-	/**
-	 * Adds a navigation/action option to a section, verifying ownership and target section validity.
-	 */
-	@Transactional
-	public SectionResponseDto addOption(UUID bookId, UUID sectionId, CreateChoiceRequestDto request) {
-		BookSectionEntity section = sectionRepository.findWithOptionsById(sectionId)
-			.orElseThrow(() -> new NoSuchElementException("Section not found: " + sectionId));
-		if (!section.getBook().getId().equals(bookId)) {
-			throw new IllegalArgumentException("Section does not belong to the specified book.");
-		}
-
-		BookSectionEntity nextSection = null;
-		if (request.nextSectionId() != null) {
-			nextSection = sectionRepository.findById(request.nextSectionId())
-				.filter(target -> target.getBook().getId().equals(bookId))
-				.orElseThrow(() -> new IllegalArgumentException("Invalid nextSectionId: " + request.nextSectionId()));
-		}
-
-		SectionOptionEntity option = new SectionOptionEntity();
-		option.setSection(section);
-		option.setNextSection(nextSection);
-		option.setDescription(request.description());
-		option.setType(request.type());
-
-		section.getOptions().add(optionRepository.save(option));
-		unpublishIfNeeded(section.getBook());
-		return bookMapper.toSectionResponseDto(section);
-	}
-
-	/**
-	 * Ensures a book is marked unpublished whenever its content or structure changes.
-	 */
-	private void unpublishIfNeeded(BookEntity book) {
-		if (Boolean.TRUE.equals(book.getPublished())) {
-			book.setPublished(false);
-			bookRepository.save(book);
+	private void applyInitialHealthFallback(BookEntity book) {
+		if (book.getInitialHealth() == null) {
+			book.setInitialHealth(DEFAULT_INITIAL_HEALTH);
 		}
 	}
 
-	/**
-	 * Loads a book entity or throws NoSuchElementException when absent.
-	 */
 	private BookEntity getBookOrThrow(UUID bookId) {
 		return bookRepository.findById(bookId)
 			.orElseThrow(() -> new NoSuchElementException("Book not found: " + bookId));

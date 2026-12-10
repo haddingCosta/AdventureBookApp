@@ -1,7 +1,7 @@
 package com.adventure.book.service;
 
-import com.adventure.book.dto.MakeChoiceRequestDto;
-import com.adventure.book.dto.PlaySectionResponseDto;
+import com.adventure.book.dto.requests.MakeChoiceRequestDto;
+import com.adventure.book.dto.responses.PlaySectionResponseDto;
 import com.adventure.book.dto.UserProgressDto;
 import com.adventure.book.mapper.GameplayMapper;
 import com.adventure.book.model.BookEntity;
@@ -16,7 +16,7 @@ import com.adventure.book.repository.BookSectionRepository;
 import com.adventure.book.repository.ScoreRepository;
 import com.adventure.book.repository.SectionOptionRepository;
 import com.adventure.book.repository.UserProgressRepository;
-import com.adventure.book.repository.UserRepository;
+
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
@@ -25,7 +25,6 @@ import java.util.stream.Stream;
 import com.adventure.book.security.CurrentUserProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

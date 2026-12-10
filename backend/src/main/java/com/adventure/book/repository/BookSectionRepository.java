@@ -1,5 +1,6 @@
 package com.adventure.book.repository;
 
+import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,4 +20,7 @@ public interface BookSectionRepository extends JpaRepository<BookSectionEntity, 
 	@EntityGraph(attributePaths = {"options"})
 	@Query("SELECT s FROM BookSectionEntity s WHERE s.id = :id")
 	Optional<BookSectionEntity> findWithOptionsById(@Param("id") UUID id);
+
+	@EntityGraph(attributePaths = {"options"})
+	Optional<BookSectionEntity> findFirstByBookOrderByNumberAsc(BookEntity book);
 }

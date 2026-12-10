@@ -1,4 +1,4 @@
-package com.adventure.book.dto;
+package com.adventure.book.dto.responses;
 
 import com.adventure.book.model.BookLevel;
 

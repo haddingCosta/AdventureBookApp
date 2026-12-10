@@ -1,0 +1,20 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/api/users"
+method: GET
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"Hadding Gramson\",\r
+
+    \  \"username\": \"hadding\",\r
+
+    \  \"email\": \"hadding@adventurebook.com\",\r
+
+    \  \"password\": \"StrongPassword123!\",\r
+
+    \  \"type\": \"PLAYER\"\r
+
+    }"
+order: 1000

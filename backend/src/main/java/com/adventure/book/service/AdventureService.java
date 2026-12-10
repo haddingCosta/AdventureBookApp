@@ -1,8 +1,8 @@
 package com.adventure.book.service;
 
 import com.adventure.book.dto.AdventureImportDto;
-import com.adventure.book.dto.BookResponseDto;
-import com.adventure.book.dto.CreateBookRequestDto;
+import com.adventure.book.dto.responses.BookResponseDto;
+import com.adventure.book.dto.requests.CreateBookRequestDto;
 import com.adventure.book.mapper.BookMapper;
 import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;

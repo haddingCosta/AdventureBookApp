@@ -18,3 +18,9 @@ values:
     value: ''
   - key: adminTokenExpiresAt
     value: ''
+  - key: pageSize
+    value: ''
+  - key: adminUsername
+    value: ''
+  - key: adminPassword
+    value: ''

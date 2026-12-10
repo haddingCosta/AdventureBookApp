@@ -1,6 +1,6 @@
 package com.adventure.book.mapper;
 
-import com.adventure.book.dto.PlaySectionResponseDto;
+import com.adventure.book.dto.responses.PlaySectionResponseDto;
 import com.adventure.book.dto.UserProgressDto;
 import com.adventure.book.model.BookSectionEntity;
 import com.adventure.book.model.UserProgressEntity;
@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 public class GameplayMapper {
 
 	private final BookMapper bookMapper;
+	private final SectionMapper sectionMapper;
 
 	public UserProgressDto toProgressDto(UserProgressEntity entity) {
 		return new UserProgressDto(
@@ -27,7 +28,7 @@ public class GameplayMapper {
 	public PlaySectionResponseDto toPlaySectionDto(UserProgressEntity progress, BookSectionEntity section) {
 		var options = section.getOptions() == null
 			? List.<com.adventure.book.dto.SectionOptionDto>of()
-			: section.getOptions().stream().map(bookMapper::toOptionDto).toList();
+			: section.getOptions().stream().map(sectionMapper::toOptionDto).toList();
 
 		return new PlaySectionResponseDto(
 			progress.getBook().getId(),

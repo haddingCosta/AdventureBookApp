@@ -1,4 +1,4 @@
-package com.adventure.book.dto;
+package com.adventure.book.dto.requests;
 
 import jakarta.validation.constraints.NotNull;
 import java.util.UUID;

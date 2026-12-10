@@ -1,0 +1,8 @@
+$kind: collection
+auth:
+  - id: b8ee3a5c-8c7c-4ead-bd10-594c1c493cb9
+    type: bearer
+    name: Bearer Token
+    credentials:
+      token: "{{adminTokenExpiresAt}}"
+order: 3101
