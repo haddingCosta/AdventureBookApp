@@ -1,17 +1,14 @@
 package com.adventure.book.dto;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import com.adventure.book.model.BookLevel;
 
-/**
- * Data Transfer Object record for returning book details.
- */
+import java.util.UUID;
+
 public record BookResponseDto(
-	Long id,
+	UUID id,
 	String title,
-	String description,
+	BookLevel level,
 	String author,
-	Boolean isPublished,
-	LocalDateTime createdAt,
-	List<SectionResponseDto> sections
-	) {}
+	Integer initialHealth,
+	Boolean published
+) {}

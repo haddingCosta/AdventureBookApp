@@ -1,44 +1,22 @@
 package com.adventure.book.repository;
 
 import com.adventure.book.model.BookSectionEntity;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-import java.util.Optional;
+public interface BookSectionRepository extends JpaRepository<BookSectionEntity, UUID> {
 
-/**
- * Spring Data JPA repository for BookSectionEntity data access.
- */
-@Repository
-public interface BookSectionRepository extends JpaRepository<BookSectionEntity, Long> {
+	Page<BookSectionEntity> findByBookIdOrderByNumberAsc(UUID bookId, Pageable pageable);
 
-	/**
-	 * Retrieves sections belonging to a specific book with pagination.
-	 *
-	 * @param bookId the book ID
-	 * @param pageable pagination parameters
-	 * @return a page of book section entities
-	 */
-	Page<BookSectionEntity> findByBookId(Long bookId, Pageable pageable);
+	Optional<BookSectionEntity> findByBookIdAndNumber(UUID bookId, Integer number);
 
-	/**
-	 * Finds a specific section by book ID and section number.
-	 *
-	 * @param bookId the book ID
-	 * @param sectionNumber the section number
-	 * @return an optional containing the section entity
-	 */
-	Optional<BookSectionEntity> findByBookIdAndSectionNumber(Long bookId, Integer sectionNumber);
-
-	/**
-	 * Finds the first section of a given type (e.g. BEGIN) ordered by section number.
-	 */
-	Optional<BookSectionEntity> findFirstByBookIdAndTypeOrderBySectionNumberAsc(Long bookId, String type);
-
-	/**
-	 * Fallback to find the lowest-numbered section of a book.
-	 */
-	Optional<BookSectionEntity> findFirstByBookIdOrderBySectionNumberAsc(Long bookId);
+	@EntityGraph(attributePaths = {"options"})
+	@Query("SELECT s FROM BookSectionEntity s WHERE s.id = :id")
+	Optional<BookSectionEntity> findWithOptionsById(@Param("id") UUID id);
 }

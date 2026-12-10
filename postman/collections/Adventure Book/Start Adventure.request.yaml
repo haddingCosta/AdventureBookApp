@@ -1,0 +1,4 @@
+$kind: http-request
+name: Start Adventure
+url: "{{baseUrl}}/api/play/{{bookId}}/start"
+method: POST

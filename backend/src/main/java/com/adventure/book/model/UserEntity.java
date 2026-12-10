@@ -1,27 +1,21 @@
 package com.adventure.book.model;
 
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import java.time.LocalDateTime;
-
-/**
- * Entity representing a system user.
- */
 @Entity
 @Table(name = "users")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
-public class UserEntity {
+public class UserEntity extends BaseEntity {
 
-	private static final String DEFAULT_PASSWORD_HASH = "NO_LOCAL_PASSWORD";
-
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+	@Column(nullable = false)
+	private String name;
 
 	@Column(nullable = false, unique = true)
 	private String username;
@@ -29,21 +23,9 @@ public class UserEntity {
 	@Column(nullable = false, unique = true)
 	private String email;
 
-	@Column(name = "password_hash", nullable = false)
-	private String passwordHash = DEFAULT_PASSWORD_HASH;
+	@Column(nullable = false)
+	private String password;
 
-	@Column(name = "created_at", updatable = false)
-	private LocalDateTime createdAt = LocalDateTime.now();
-
-	/**
-	 * Constructs a user entity with username, email, and a default non-null password hash.
-	 *
-	 * @param username the username
-	 * @param email the email address
-	 */
-	public UserEntity(String username, String email) {
-		this.username = username;
-		this.email = email;
-		this.passwordHash = DEFAULT_PASSWORD_HASH;
-	}
+	@Column(nullable = false)
+	private String type;
 }

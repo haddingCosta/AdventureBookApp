@@ -1,51 +1,44 @@
 package com.adventure.book.model;
 
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.hibernate.annotations.BatchSize;
-
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-/**
- * Entity representing a section within an adventure book.
- */
 @Entity
-@Table(name = "book_sections")
-@Data
+@Table(name = "sections")
+@Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
-public class BookSectionEntity {
+public class BookSectionEntity extends BaseEntity {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
-
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "book_id", nullable = false)
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(
+		name = "book_id",
+		nullable = false,
+		foreignKey = @ForeignKey(name = "fk_sections_book")
+	)
 	private BookEntity book;
 
-	@Column(name = "section_number", nullable = false)
-	private Integer sectionNumber;
-
-	@Column(nullable = false, columnDefinition = "TEXT")
-	private String content;
+	@Column(nullable = false)
+	private Integer number;
 
 	@Column(nullable = false)
-	private String type = "NODE"; // e.g., BEGIN, NODE, END
+	private String text;
 
-	/**
-	 * Choices available from this section.
-	 * Uses @BatchSize to prevent the N+1 query problem when loading choices for multiple sections.
-	 */
-	@OneToMany(mappedBy = "section", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-	@BatchSize(size = 25)
-	private List<SectionChoiceEntity> choices = new ArrayList<>();
+	@Column(nullable = false)
+	private String type;
 
-	public void addChoice(SectionChoiceEntity choice) {
-		choices.add(choice);
-		choice.setSection(this);
-	}
+	@OneToMany(mappedBy = "section", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<SectionOptionEntity> options = new ArrayList<>();
 }

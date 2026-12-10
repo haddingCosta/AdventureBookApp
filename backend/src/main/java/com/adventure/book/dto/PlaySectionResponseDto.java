@@ -1,18 +1,14 @@
 package com.adventure.book.dto;
 
-import java.util.List;
+import java.util.UUID;
 
-/**
- * Represents the current gameplay state for a given section in an active adventure run.
- */
 public record PlaySectionResponseDto(
-	Long progressId,
-	Long bookId,
-	String bookTitle,
-	Integer currentSectionNumber,
+	UUID bookId,
+	UUID sectionId,
+	Integer sectionNumber,
+	String text,
 	String sectionType,
-	String content,
-	List<SectionChoiceDto> choices,
-	boolean completed,
-	Integer healthPoints
-) {}
+	Integer health,
+	java.util.List<SectionOptionDto> options
+) {
+}

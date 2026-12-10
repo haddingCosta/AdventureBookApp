@@ -1,23 +1,14 @@
 package com.adventure.book.repository;
 
 import com.adventure.book.model.UserProgressEntity;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
-
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-/**
- * Spring Data JPA repository for UserProgressEntity data access.
- */
-@Repository
-public interface UserProgressRepository extends JpaRepository<UserProgressEntity, Long> {
+public interface UserProgressRepository extends JpaRepository<UserProgressEntity, UUID> {
 
-	/**
-	 * Finds user progress for a specific user and book.
-	 *
-	 * @param userId the user ID
-	 * @param bookId the book ID
-	 * @return an optional containing the user progress entity
-	 */
-	Optional<UserProgressEntity> findByUserIdAndBookId(Long userId, Long bookId);
+	Optional<UserProgressEntity> findByUserIdAndBookId(UUID userId, UUID bookId);
+
+	List<UserProgressEntity> findByUserId(UUID userId);
 }

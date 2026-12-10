@@ -1,0 +1,21 @@
+$kind: http-request
+name: Import Adventure
+url: "{{baseUrl}}/api/adventures/import"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "title": "Aventura Importada",
+      "level": "MEDIUM",
+      "author": "Hadding",
+      "initialHealth": 100,
+      "sections": [
+        {
+          "number": 1,
+          "text": "Secao inicial da aventura.",
+          "type": "NORMAL"
+        }
+      ]
+    }
+order: 6000

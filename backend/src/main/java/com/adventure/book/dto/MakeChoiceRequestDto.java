@@ -1,11 +1,10 @@
 package com.adventure.book.dto;
 
 import jakarta.validation.constraints.NotNull;
+import java.util.UUID;
 
-/**
- * Payload sent by the player when selecting a choice during an active playthrough.
- */
 public record MakeChoiceRequestDto(
-	@NotNull(message = "Choice ID is required")
-	Long choiceId
-) {}
+	@NotNull(message = "Option ID must not be null")
+	UUID optionId
+) {
+}

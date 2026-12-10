@@ -1,0 +1,23 @@
+$kind: http-request
+name: Create Book
+url: "{{baseUrl}}/api/books"
+method: POST
+auth:
+  type: bearer
+  bearer:
+    - key: token
+      value: "{{token4Admin}}"
+      type: string
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Nova Aventura",
+      "level": "MEDIUM",
+      "author": "Hadding",
+      "initialHealth": 100
+    }
+order: 7000

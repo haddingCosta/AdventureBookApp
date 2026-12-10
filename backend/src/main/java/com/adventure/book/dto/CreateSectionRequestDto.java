@@ -1,10 +1,16 @@
 package com.adventure.book.dto;
 
-import java.util.List;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public record CreateSectionRequestDto(
-	Integer sectionNumber,
-	String type, // "BEGIN", "NODE", "END"
-	String content,
-	List<CreateChoiceRequestDto> options
-) {}
+	@NotNull(message = "Section number must not be null")
+	Integer number,
+
+	@NotBlank(message = "Section text must not be blank")
+	String text,
+
+	@NotBlank(message = "Section type must not be blank")
+	String type
+) {
+}

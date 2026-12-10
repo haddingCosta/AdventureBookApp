@@ -1,0 +1,10 @@
+$kind: http-request
+name: Make Choice
+url: "{{baseUrl}}/api/play/{{bookId}}/choose"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "optionId": "00000000-0000-0000-0000-000000000000"
+    }

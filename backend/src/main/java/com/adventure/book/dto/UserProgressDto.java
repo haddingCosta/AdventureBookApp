@@ -1,15 +1,23 @@
 package com.adventure.book.dto;
 
-import java.time.LocalDateTime;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import java.util.UUID;
 
-/**
- * Data Transfer Object record representing user reading progress and health.
- */
 public record UserProgressDto(
-	Long id,
-	Long userId,
-	Long bookId,
-	Long currentSectionId,
-	Integer healthPoints,
-	LocalDateTime updatedAt
-) {}
+	UUID id,
+
+	@NotNull(message = "User ID must not be null")
+	UUID userId,
+
+	@NotNull(message = "Book ID must not be null")
+	UUID bookId,
+
+	@NotNull(message = "Section ID must not be null")
+	UUID sectionId,
+
+	@NotNull(message = "Health must not be null")
+	@PositiveOrZero(message = "Health must be zero or greater")
+	Integer health
+) {
+}

@@ -1,79 +1,30 @@
 package com.adventure.book.dto;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.adventure.book.model.BookLevel;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import java.util.List;
 
-@JsonIgnoreProperties(ignoreUnknown = true)
 public record AdventureImportDto(
+	@NotBlank(message = "Book title must not be blank")
 	String title,
-	String description,
+
+	@NotNull(message = "Book level must not be empty")
+	BookLevel level,
+
+	@NotBlank(message = "Book author must not be blank")
 	String author,
-	String difficulty,
-	String type,
-	List<SectionImportDto> sections
+
+	@NotNull(message = "Initial health must not be null")
+	@Positive(message = "Initial health must be greater than zero")
+	Integer initialHealth,
+
+	@NotNull(message = "Sections must not be null")
+	@NotEmpty(message = "Sections must not be empty")
+	@Valid
+	List<CreateSectionRequestDto> sections
 ) {
-	@JsonIgnoreProperties(ignoreUnknown = true)
-	public record SectionImportDto(
-		@JsonAlias({"id", "number", "sectionNumber"})
-		Object rawId,
-		@JsonAlias({"text", "content"})
-		String content,
-		String type,
-		@JsonAlias({"choices", "options"}) List<ChoiceImportDto> choices
-	) {
-		/**
-		 * Normalizes and returns the section number as an Integer,
-		 * supporting both numeric and string representations in the JSON.
-		 */
-		public Integer sectionNumber() {
-			if (rawId == null) {
-				return null;
-			}
-			if (rawId instanceof Integer) {
-				return (Integer) rawId;
-			}
-			if (rawId instanceof String) {
-				try {
-					return Integer.valueOf((String) rawId);
-				} catch (NumberFormatException e) {
-					throw new IllegalArgumentException("Invalid section ID format: " + rawId);
-				}
-			}
-			return Integer.valueOf(rawId.toString());
-		}
-	}
-
-	@JsonIgnoreProperties(ignoreUnknown = true)
-	public record ChoiceImportDto(
-		@JsonAlias({"text", "description"}) String text,
-		@JsonAlias({"nextSectionNumber", "gotoId", "next"}) Integer nextSectionNumber,
-
-		// Suporta o objeto aninhado 'consequence' do JSON
-		@JsonAlias("consequence") ConsequenceDto consequence,
-
-		// Mantém retrocompatibilidade caso venha plano
-		String consequenceType,
-		String consequenceValue,
-		String consequenceText
-	) {
-		// Métodos auxiliares para ir buscar os valores quer venham do objeto aninhado quer planos
-		public String getEffectiveType() {
-			return consequence != null ? consequence.type() : consequenceType;
-		}
-
-		public String getEffectiveValue() {
-			return consequence != null ? consequence.value() : consequenceValue;
-		}
-
-		public String getEffectiveText() {
-			return consequence != null ? consequence.text() : consequenceText;
-		}
-	}
-
-	public record ConsequenceDto(
-		String type,
-		String value,
-		String text
-	) {}
 }

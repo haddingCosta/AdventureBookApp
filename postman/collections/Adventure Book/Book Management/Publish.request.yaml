@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/books/{{bookId}}/publish"
+method: PATCH
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminTokenExpiresAt}}"
+order: 6891

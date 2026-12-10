@@ -1,0 +1,9 @@
+$kind: http-request
+name: Unpublish
+url: "{{baseUrl}}/api/books/{{bookId}}/publish"
+method: PATCH
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminTokenExpiresAt}}"
+order: 6925

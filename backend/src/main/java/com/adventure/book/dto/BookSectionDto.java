@@ -1,15 +1,14 @@
 package com.adventure.book.dto;
 
 import java.util.List;
+import java.util.UUID;
 
-/**
- * Data Transfer Object record representing a section of a book with its choices.
- */
 public record BookSectionDto(
-	Long id,
-	Long bookId,
-	Integer sectionNumber,
-	String content,
+	UUID id,
+	UUID bookId,
+	Integer number,
+	String text,
 	String type,
-	List<SectionChoiceDto> choices
-) {}
+	List<SectionOptionDto> options
+) {
+}

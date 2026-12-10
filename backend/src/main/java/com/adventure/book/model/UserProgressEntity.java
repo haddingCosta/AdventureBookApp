@@ -1,52 +1,47 @@
 package com.adventure.book.model;
 
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import java.time.LocalDateTime;
-
-/**
- * Entity representing a user's reading and adventure progress, including health points.
- */
 @Entity
-@Table(name = "user_progress")
-@Data
+@Table(name = "progress")
+@Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
-public class UserProgressEntity {
+public class UserProgressEntity extends BaseEntity {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+	@Column(nullable = false)
+	private Integer health;
 
-	@Column(name = "user_id", nullable = false)
-	private Long userId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(
+		name = "user_id",
+		nullable = false,
+		foreignKey = @ForeignKey(name = "fk_progress_user")
+	)
+	private UserEntity user;
 
-	@Column(name = "book_id", nullable = false)
-	private Long bookId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(
+		name = "book_id",
+		nullable = false,
+		foreignKey = @ForeignKey(name = "fk_progress_book")
+	)
+	private BookEntity book;
 
-	@Column(name = "current_section_id")
-	private Long currentSectionId;
-
-	@Column(name = "health_points", nullable = false)
-	private Integer healthPoints = 10;
-
-	@Column(name = "updated_at")
-	private LocalDateTime updatedAt = LocalDateTime.now();
-
-	/**
-	 * Constructs user progress entity with default health points (10).
-	 *
-	 * @param userId the user ID
-	 * @param bookId the book ID
-	 * @param currentSectionId the current section ID
-	 */
-	public UserProgressEntity(Long userId, Long bookId, Long currentSectionId) {
-		this.userId = userId;
-		this.bookId = bookId;
-		this.currentSectionId = currentSectionId;
-		this.healthPoints = 10;
-	}
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(
+		name = "section_id",
+		nullable = false,
+		foreignKey = @ForeignKey(name = "fk_progress_section")
+	)
+	private BookSectionEntity section;
 }

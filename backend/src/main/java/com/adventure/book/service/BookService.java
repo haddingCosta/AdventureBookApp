@@ -1,196 +1,192 @@
 package com.adventure.book.service;
 
 import com.adventure.book.dto.BookResponseDto;
+import com.adventure.book.dto.BookSectionDto;
 import com.adventure.book.dto.CreateBookRequestDto;
-import com.adventure.book.exception.GenericNotFoundException;
-import com.adventure.book.exception.InvalidAdventureStructureException;
-import com.adventure.book.exception.InvalidTargetSectionException;
-import com.adventure.book.exception.MissingBeginSectionException;
-import com.adventure.book.exception.MissingEndSectionException;
-import com.adventure.book.exception.SectionWithoutChoicesException;
+import com.adventure.book.dto.CreateChoiceRequestDto;
+import com.adventure.book.dto.CreateSectionRequestDto;
+import com.adventure.book.dto.SectionResponseDto;
 import com.adventure.book.mapper.BookMapper;
 import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;
-import com.adventure.book.model.SectionChoiceEntity;
+import com.adventure.book.model.SectionOptionEntity;
 import com.adventure.book.repository.BookRepository;
-import com.adventure.book.utils.BookUtilities;
+import com.adventure.book.repository.BookSectionRepository;
+import com.adventure.book.repository.SectionOptionRepository;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.UUID;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
-import java.util.Set;
-
+/**
+ * Manages book lifecycle operations, section/option authoring, structural validation,
+ * and publication state transitions.
+ */
 @Service
-@Slf4j
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class BookService {
 
+	private static final int DEFAULT_INITIAL_HEALTH = 10;
+
 	private final BookRepository bookRepository;
-	private final BookUtilities bookUtils;
+	private final BookSectionRepository sectionRepository;
+	private final SectionOptionRepository optionRepository;
 	private final BookMapper bookMapper;
+	private final BookStructureValidator bookStructureValidator;
 
-	@Transactional(readOnly = true)
-	public Page<BookResponseDto> getPublishedBooks(Pageable pageable) {
-		return bookRepository.findByIsPublishedTrue(pageable)
-			.map(bookMapper::toDto);
-	}
-
-	@Transactional(readOnly = true)
-	public Page<BookResponseDto> getAllBooks(Pageable pageable) {
-		return bookRepository.findAll(pageable)
-			.map(bookMapper::toDto);
-	}
-
-	@Transactional(readOnly = true)
-	public BookResponseDto getBookById(Long id) {
-		BookEntity bookEntity = bookRepository.findById(id)
-			.orElseThrow(() -> new GenericNotFoundException("book", String.valueOf(id)));
-		return bookMapper.toDto(bookEntity);
-	}
-
-	@Transactional
-	public BookResponseDto setPublishBook(Long id, final boolean isPublished) {
-		BookEntity bookEntity = bookRepository.findById(id)
-			.orElseThrow(() -> new GenericNotFoundException("book", String.valueOf(id)));
-
-		log.info("Setting published = {} in book {}", isPublished, bookEntity.getId());
-		bookEntity.setIsPublished(isPublished);
-		return bookMapper.toDto(bookRepository.save(bookEntity));
+	/**
+	 * Returns a paginated list of all books.
+	 */
+	public Page<BookResponseDto> findAll(Pageable pageable) {
+		return bookRepository.findAll(pageable).map(bookMapper::toResponseDto);
 	}
 
 	/**
-	 * Creates a new adventure book.
-	 *
-	 * @param requestDto the request DTO containing new book data
-	 * @return the created book response DTO
+	 * Retrieves a single book by ID or throws if not found.
 	 */
-	@Transactional
-	public BookResponseDto createBook(CreateBookRequestDto requestDto) {
-		BookEntity bookEntity = bookMapper.toEntity(requestDto);
-
-		validateBook(bookEntity);
-		BookEntity saved = bookUtils.saveBook(bookEntity);
-		return bookMapper.toDto(saved);
-	}
-
-
-
-	/**
-	 * Updates an existing book and synchronizes its sections and choices.
-	 *
-	 * @param id the book ID
-	 * @param requestDto the update request DTO containing new sections and choices
-	 * @return the updated book response DTO
-	 */
-	@Transactional
-	public BookResponseDto updateBook(Long id, CreateBookRequestDto requestDto) {
-		// 1. Fetch the existing book from the database
-		BookEntity book = bookRepository.findById(id)
-			.orElseThrow(() -> new RuntimeException("Book not found with id: " + id));
-
-		// 2. Update basic book details
-		book.setTitle(requestDto.title());
-		book.setDescription(requestDto.description());
-		book.setAuthor(requestDto.author());
-		if (requestDto.isPublished() != null) {
-			book.setIsPublished(requestDto.isPublished());
-		}
-
-		// 3. Clear existing sections to leverage orphanRemoval = true
-		book.getSections().clear();
-		bookRepository.flush(); // Flushes the delete operations to prevent unique/foreign key conflicts
-
-		// 4. Add the new sections and establish bidirectional relationships properly
-		if (requestDto.sections() != null) {
-			requestDto.sections().forEach(secDto -> {
-				BookSectionEntity section = new BookSectionEntity();
-				section.setSectionNumber(secDto.sectionNumber());
-				section.setType(secDto.type());
-				section.setContent(secDto.content());
-
-				if (secDto.options() != null) {
-					secDto.options().forEach(optDto -> {
-						SectionChoiceEntity choice = new SectionChoiceEntity();
-						choice.setChoiceText(optDto.text());
-						choice.setNextSectionNumber(optDto.gotoId());
-						choice.setConsequenceType(optDto.consequenceType());
-						choice.setConsequenceValue(optDto.consequenceValue());
-						section.addChoice(choice);
-					});
-				}
-
-				// This method sets section.setBook(this) and adds it to the list safely
-				book.addSection(section);
-			});
-		}
-
-		// 5. Save and flush the updated aggregate root
-		BookEntity updatedBook = bookRepository.save(book);
-
-		// 6. Return the mapped response DTO
-		return bookMapper.toDto(updatedBook);
+	public BookResponseDto findById(UUID bookId) {
+		return bookMapper.toResponseDto(getBookOrThrow(bookId));
 	}
 
 	/**
-	 * Validates the structure of the adventure book based on official rules:
-	 * - Must have exactly one BEGIN section.
-	 * - Must have at least one END section.
-	 * - Non-ending sections must contain choices.
-	 * - All choice target references must point to existing sections.
+	 * Creates a new book persisted with published=false by default and 10 HP fallback.
 	 */
-	public void validateBook(BookEntity book) {
-		if (book.getSections() == null || book.getSections().isEmpty()) {
-			throw new MissingBeginSectionException();
+	@Transactional
+	public BookResponseDto create(CreateBookRequestDto request) {
+		BookEntity entity = bookMapper.toEntity(request);
+		if (entity.getInitialHealth() == null) {
+			entity.setInitialHealth(DEFAULT_INITIAL_HEALTH);
+		}
+		// New books always start unpublished until explicitly validated and published.
+		entity.setPublished(false);
+		return bookMapper.toResponseDto(bookRepository.save(entity));
+	}
+
+	/**
+	 * Updates book metadata and resets published state to false so changes require re-publication.
+	 */
+	@Transactional
+	public BookResponseDto update(UUID bookId, CreateBookRequestDto request) {
+		BookEntity book = getBookOrThrow(bookId);
+		bookMapper.updateEntity(book, request);
+		if (book.getInitialHealth() == null) {
+			book.setInitialHealth(DEFAULT_INITIAL_HEALTH);
+		}
+		book.setPublished(false);
+		return bookMapper.toResponseDto(bookRepository.save(book));
+	}
+
+	/**
+	 * Validates structural rules for the given book and marks it as published if valid.
+	 */
+	@Transactional
+	public BookResponseDto publish(UUID bookId) {
+		BookEntity book = getBookOrThrow(bookId);
+		List<BookSectionEntity> sections = sectionRepository
+			.findByBookIdOrderByNumberAsc(bookId, Pageable.unpaged())
+			.getContent();
+		List<SectionOptionEntity> options = sections.stream()
+			.flatMap(section -> section.getOptions() != null ? section.getOptions().stream() : Stream.empty())
+			.toList();
+
+		bookStructureValidator.validate(book, sections, options);
+		book.setPublished(true);
+		return bookMapper.toResponseDto(bookRepository.save(book));
+	}
+
+	/**
+	 * Unpublishes a book so it is no longer available for active gameplay.
+	 */
+	@Transactional
+	public BookResponseDto unpublish(UUID bookId) {
+		BookEntity book = getBookOrThrow(bookId);
+		book.setPublished(false);
+		return bookMapper.toResponseDto(bookRepository.save(book));
+	}
+
+	/**
+	 * Deletes an existing book by ID.
+	 */
+	@Transactional
+	public void delete(UUID bookId) {
+		bookRepository.delete(getBookOrThrow(bookId));
+	}
+
+	/**
+	 * Lists sections of a book ordered by section number.
+	 */
+	public Page<BookSectionDto> findSections(UUID bookId, Pageable pageable) {
+		getBookOrThrow(bookId);
+		return sectionRepository.findByBookIdOrderByNumberAsc(bookId, pageable).map(bookMapper::toSectionDto);
+	}
+
+	/**
+	 * Adds a new section to a book and unpublishes the book if it was previously published.
+	 */
+	@Transactional
+	public SectionResponseDto addSection(UUID bookId, CreateSectionRequestDto request) {
+		BookEntity book = getBookOrThrow(bookId);
+		BookSectionEntity section = new BookSectionEntity();
+		section.setBook(book);
+		section.setNumber(request.number());
+		section.setText(request.text());
+		section.setType(request.type());
+		BookSectionEntity savedSection = sectionRepository.save(section);
+
+		unpublishIfNeeded(book);
+		return bookMapper.toSectionResponseDto(savedSection);
+	}
+
+	/**
+	 * Adds a navigation/action option to a section, verifying ownership and target section validity.
+	 */
+	@Transactional
+	public SectionResponseDto addOption(UUID bookId, UUID sectionId, CreateChoiceRequestDto request) {
+		BookSectionEntity section = sectionRepository.findWithOptionsById(sectionId)
+			.orElseThrow(() -> new NoSuchElementException("Section not found: " + sectionId));
+		if (!section.getBook().getId().equals(bookId)) {
+			throw new IllegalArgumentException("Section does not belong to the specified book.");
 		}
 
-		// 1. Check for exactly one beginning section
-		long beginCount = book.getSections().stream()
-			.filter(s -> "BEGIN".equalsIgnoreCase(s.getType()))
-			.count();
-
-		if (beginCount != 1) {
-			throw new MissingBeginSectionException();
+		BookSectionEntity nextSection = null;
+		if (request.nextSectionId() != null) {
+			nextSection = sectionRepository.findById(request.nextSectionId())
+				.filter(target -> target.getBook().getId().equals(bookId))
+				.orElseThrow(() -> new IllegalArgumentException("Invalid nextSectionId: " + request.nextSectionId()));
 		}
 
-		// 2. Check for at least one ending section
-		boolean hasEnd = book.getSections().stream()
-			.anyMatch(s -> "END".equalsIgnoreCase(s.getType()));
+		SectionOptionEntity option = new SectionOptionEntity();
+		option.setSection(section);
+		option.setNextSection(nextSection);
+		option.setDescription(request.description());
+		option.setType(request.type());
 
-		if (!hasEnd) {
-			throw new MissingEndSectionException();
-		}
+		section.getOptions().add(optionRepository.save(option));
+		unpublishIfNeeded(section.getBook());
+		return bookMapper.toSectionResponseDto(section);
+	}
 
-		// Collect all valid section numbers and validate that no section has empty content
-		Set<Integer> sectionNumbers = new HashSet<>();
-		for (BookSectionEntity section : book.getSections()) {
-			if (section.getContent() == null || section.getContent().isBlank()) {
-				throw new InvalidAdventureStructureException("Section " + section.getSectionNumber() + " cannot have empty content.");
-			}
-			sectionNumbers.add(section.getSectionNumber());
-		}
-
-		// 3. Validate options and target references
-		for (BookSectionEntity section : book.getSections()) {
-			boolean isEnd = "END".equalsIgnoreCase(section.getType());
-
-			if (!isEnd) {
-				if (section.getChoices() == null || section.getChoices().isEmpty()) {
-					throw new SectionWithoutChoicesException(section.getSectionNumber());
-				}
-			}
-
-			if (section.getChoices() != null) {
-				for (SectionChoiceEntity choice : section.getChoices()) {
-					if (!sectionNumbers.contains(choice.getNextSectionNumber())) {
-						throw new InvalidTargetSectionException(choice.getNextSectionNumber());
-					}
-				}
-			}
+	/**
+	 * Ensures a book is marked unpublished whenever its content or structure changes.
+	 */
+	private void unpublishIfNeeded(BookEntity book) {
+		if (Boolean.TRUE.equals(book.getPublished())) {
+			book.setPublished(false);
+			bookRepository.save(book);
 		}
 	}
 
+	/**
+	 * Loads a book entity or throws NoSuchElementException when absent.
+	 */
+	private BookEntity getBookOrThrow(UUID bookId) {
+		return bookRepository.findById(bookId)
+			.orElseThrow(() -> new NoSuchElementException("Book not found: " + bookId));
+	}
 }

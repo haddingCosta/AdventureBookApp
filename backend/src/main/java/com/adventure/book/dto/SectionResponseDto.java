@@ -1,11 +1,13 @@
 package com.adventure.book.dto;
 
-import java.util.List;
+import java.util.UUID;
 
 public record SectionResponseDto(
-	Long id,
+	UUID bookId,
+	UUID sectionId,
 	Integer sectionNumber,
-	String type,
-	String content,
-	List<ChoiceResponseDto> options
-) {}
+	String text,
+	String sectionType,
+	java.util.List<SectionOptionDto> options
+) {
+}

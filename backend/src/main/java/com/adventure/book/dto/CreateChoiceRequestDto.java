@@ -1,11 +1,15 @@
 package com.adventure.book.dto;
 
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
+import java.util.UUID;
 
 public record CreateChoiceRequestDto(
-	@NotEmpty(message = "Missing the description text field")
-	String text,
-	Integer gotoId,
-	String consequenceType,
-	String consequenceValue
-) {}
+	UUID nextSectionId,
+
+	@NotBlank(message = "Choice description must not be blank")
+	String description,
+
+	@NotBlank(message = "Choice type must not be blank")
+	String type
+) {
+}

@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get Progress
+url: "{{baseUrl}}/api/play/{{bookId}}/progress"
+method: GET
+order: 5000

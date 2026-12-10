@@ -1,14 +1,22 @@
 package com.adventure.book.dto;
 
-import java.util.List;
+import com.adventure.book.model.BookLevel;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
-/**
- * Data Transfer Object record for creating a new book.
- */
 public record CreateBookRequestDto(
+	@NotBlank(message = "Book title must not be blank")
 	String title,
-	String description,
+
+	@NotNull(message = "Book level must not be empty")
+	BookLevel level,
+
+	@NotBlank(message = "Book author must not be blank")
 	String author,
-	Boolean isPublished,
-	List<CreateSectionRequestDto> sections
-) {}
+
+	@NotNull(message = "Initial health must not be null")
+	@Positive(message = "Initial health must be greater than zero")
+	Integer initialHealth
+) {
+}

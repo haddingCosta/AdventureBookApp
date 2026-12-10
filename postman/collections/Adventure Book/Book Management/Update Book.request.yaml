@@ -1,0 +1,14 @@
+$kind: http-request
+name: Update Book
+url: "{{baseUrl}}/api/books/{{bookId}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "title": "Aventura Atualizada",
+      "level": "HARD",
+      "author": "Hadding",
+      "initialHealth": 120
+    }
+order: 8000

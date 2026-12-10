@@ -1,1 +1,0 @@
-ALTER TABLE adventure_books ALTER COLUMN description DROP NOT NULL;
