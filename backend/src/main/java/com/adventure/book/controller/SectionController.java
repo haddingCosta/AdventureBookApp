@@ -1,7 +1,6 @@
 package com.adventure.book.controller;
 
 import com.adventure.book.dto.BookSectionDto;
-import com.adventure.book.dto.requests.CreateChoiceRequestDto;
 import com.adventure.book.dto.requests.CreateSectionRequestDto;
 import com.adventure.book.dto.requests.UpdateSectionRequestDto;
 import com.adventure.book.dto.responses.SectionResponseDto;
