@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/options/{{optionId}}/consequences"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \t\"type\": \"LOSE_HEALTH\",\r
+
+    \t\"value\": \"8\",\r
+
+    \t\"text\": \"Sustained fire tears through the service conduit, leaving your ship battered right before the jump.\"\r
+
+    }"
+order: 2000

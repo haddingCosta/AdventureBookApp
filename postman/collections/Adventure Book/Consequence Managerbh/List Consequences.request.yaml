@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/options/{{optionId}}/consequences"
+method: GET
+order: 1000
