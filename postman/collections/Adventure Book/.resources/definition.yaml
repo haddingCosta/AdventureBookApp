@@ -5,3 +5,4 @@ variables:
   password: ""
   sectionNumber: ""
   sectionId: ""
+  optionId: ""

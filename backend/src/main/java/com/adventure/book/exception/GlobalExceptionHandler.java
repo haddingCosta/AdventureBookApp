@@ -156,6 +156,7 @@ public class GlobalExceptionHandler {
 	 * @return ResponseEntity with structured ErrorResponseDto and HTTP status 417 (Expectation Failed)
 	 */
 	@ExceptionHandler(InvalidAdventureStructureException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	public ErrorResponseDto handleInvalidAdventureStructureException(InvalidAdventureStructureException ex) {
 		log.error("Invalid adventure structure encountered: {}", ex.getMessage(), ex);
 
@@ -169,6 +170,7 @@ public class GlobalExceptionHandler {
 	 * @return ResponseEntity with structured ErrorResponseDto and HTTP status 417 (Expectation Failed)
 	 */
 	@ExceptionHandler(NoSuchElementException.class)
+	@ResponseStatus(HttpStatus.NOT_FOUND)
 	public ErrorResponseDto handleGenericNotFoundException(NoSuchElementException ex) {
 		log.error("Not found: {}", ex.getMessage(), ex);
 
