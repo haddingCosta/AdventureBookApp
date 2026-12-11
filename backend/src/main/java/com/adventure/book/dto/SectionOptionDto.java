@@ -7,6 +7,5 @@ public record SectionOptionDto(
 	UUID id,
 	UUID nextSectionId,
 	String description,
-	String type,
 	List<ConsequenceDto> consequences
 ) {}

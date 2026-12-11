@@ -45,7 +45,6 @@ public class SectionMapper {
 		option.setSection(section);
 		option.setNextSection(nextSection);
 		option.setDescription(request.description());
-		option.setType(request.type());
 		return option;
 	}
 
@@ -76,7 +75,6 @@ public class SectionMapper {
 			entity.getId(),
 			entity.getNextSection() != null ? entity.getNextSection().getId() : null,
 			entity.getDescription(),
-			entity.getType(),
 			mapList(entity.getConsequences(), this::toConsequenceDto)
 		);
 	}
