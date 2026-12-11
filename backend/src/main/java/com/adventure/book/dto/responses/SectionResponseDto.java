@@ -1,6 +1,9 @@
 package com.adventure.book.dto.responses;
 
 import com.adventure.book.dto.SectionOptionDto;
+import com.adventure.book.model.SectionType;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 import java.util.UUID;
 
@@ -9,7 +12,8 @@ public record SectionResponseDto(
 	UUID sectionId,
 	Integer sectionNumber,
 	String text,
-	String sectionType,
+	@Enumerated(EnumType.STRING)
+	SectionType sectionType,
 	java.util.List<SectionOptionDto> options
 ) {
 }

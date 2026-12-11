@@ -2,36 +2,42 @@ package com.adventure.book.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.ForeignKey;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.util.UUID;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Represents a gameplay consequence attached to a section option.
+ */
 @Entity
 @Table(name = "consequences")
 @Getter
 @Setter
-@NoArgsConstructor
-public class ConsequenceEntity extends BaseEntity {
+public class ConsequenceEntity {
 
-	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(
-		name = "option_id",
-		nullable = false,
-		foreignKey = @ForeignKey(name = "fk_consequences_option")
-	)
+	@Id
+	@GeneratedValue(strategy = GenerationType.UUID)
+	private UUID id;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "option_id", nullable = false)
 	private SectionOptionEntity option;
 
+	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
-	private String text;
+	private ConsequenceType type;
 
-	@Column(nullable = false)
+	@Column(name = "value", nullable = false)
 	private String value;
 
-	@Column(nullable = false)
-	private String type;
+	private String text;
 }

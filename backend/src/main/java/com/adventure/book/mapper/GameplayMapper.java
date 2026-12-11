@@ -35,7 +35,7 @@ public class GameplayMapper {
 			section.getId(),
 			section.getNumber(),
 			section.getText(),
-			section.getType(),
+			section.getType().name(),
 			progress.getHealth(),
 			options
 		);

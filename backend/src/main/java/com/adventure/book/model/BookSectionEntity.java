@@ -3,6 +3,8 @@ package com.adventure.book.model;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ForeignKey;
 import jakarta.persistence.JoinColumn;
@@ -15,6 +17,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Represents a single narrative node or scene belonging to a book.
+ */
 @Entity
 @Table(name = "sections")
 @Getter
@@ -36,8 +41,9 @@ public class BookSectionEntity extends BaseEntity {
 	@Column(nullable = false)
 	private String text;
 
+	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
-	private String type;
+	private SectionType type;
 
 	@OneToMany(mappedBy = "section", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<SectionOptionEntity> options = new ArrayList<>();

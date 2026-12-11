@@ -1,5 +1,6 @@
 package com.adventure.book.dto.requests;
 
+import com.adventure.book.model.SectionType;
 import lombok.Data;
 
 @Data
@@ -9,7 +10,7 @@ public class UpdateSectionRequestDto extends CreateSectionRequestDto {
 		super();
 	}
 
-	public UpdateSectionRequestDto(Integer number, String text, String type) {
+	public UpdateSectionRequestDto(Integer number, String text, SectionType type) {
 		super(number, text, type);
 	}
 }

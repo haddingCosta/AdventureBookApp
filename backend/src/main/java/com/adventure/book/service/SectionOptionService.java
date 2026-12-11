@@ -48,7 +48,6 @@ public class SectionOptionService {
 		BookSectionEntity nextSection = resourceLookup.resolveTargetSection(bookId, request.nextSectionId());
 
 		option.setDescription(request.description());
-		option.setType(request.type());
 		option.setNextSection(nextSection);
 
 		SectionOptionEntity savedOption = optionRepository.save(option);

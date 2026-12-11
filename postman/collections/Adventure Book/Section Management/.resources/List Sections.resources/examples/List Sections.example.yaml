@@ -1,0 +1,190 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/books/{{bookId}}/sections"
+  method: GET
+response:
+  statusCode: 200
+  statusText: ""
+  headers:
+    - key: Vary
+      value: Origin
+    - key: Vary
+      value: Access-Control-Request-Method
+    - key: Vary
+      value: Access-Control-Request-Headers
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-XSS-Protection
+      value: "0"
+    - key: Cache-Control
+      value: no-cache, no-store, max-age=0, must-revalidate
+    - key: Pragma
+      value: no-cache
+    - key: Expires
+      value: "0"
+    - key: X-Frame-Options
+      value: DENY
+    - key: Content-Type
+      value: application/json
+    - key: Transfer-Encoding
+      value: chunked
+    - key: Date
+      value: Fri, 11 Dec 2026 01:26:32 GMT
+    - key: Keep-Alive
+      value: timeout=60
+    - key: Connection
+      value: keep-alive
+  body:
+    type: json
+    content: |-
+      {
+        "content": [
+          {
+            "id": "f4dc7d04-b64c-46bc-95da-8ed040326988",
+            "bookId": "2bc25e09-4e87-4642-9285-e00b22697db6",
+            "number": 1,
+            "text": "Atracas na Doca 7 de Fabian City com os sensores a detetar interferência anómala junto ao cais de carga. Um sinal de emergência ecoa num canal privado.",
+            "type": "START",
+            "options": [
+              {
+                "id": "e8ce0b32-562a-4fc1-ba33-312851053b5b",
+                "nextSectionId": "f988ed98-331d-4746-a5e6-5598450216d8",
+                "description": "Investigar o armazém selado junto ao cais de carga",
+                "consequences": []
+              },
+              {
+                "id": "c0e4cbb6-d608-4bba-8b03-3cf16038af18",
+                "nextSectionId": "a6b89aff-97a2-4c83-9045-f6f0da2a4df3",
+                "description": "Aceder aos terminais da doca para analisar o isolamento e os logs",
+                "consequences": []
+              }
+            ]
+          },
+          {
+            "id": "f988ed98-331d-4746-a5e6-5598450216d8",
+            "bookId": "2bc25e09-4e87-4642-9285-e00b22697db6",
+            "number": 2,
+            "text": "No armazém selado encontras um contentor violado com marcas de descarga energética. Ao tentares aceder ao núcleo de dados, o sistema de segurança dispara.",
+            "type": "NORMAL",
+            "options": [
+              {
+                "id": "974a2824-99e5-437d-ba36-3e6f3743ad95",
+                "nextSectionId": "773eceb4-d57b-4dbc-9b13-01f9153ea1f3",
+                "description": "Forçar a leitura do núcleo de dados antes que o sistema trave",
+                "consequences": []
+              },
+              {
+                "id": "f1f54b0f-885c-4c45-b574-26c6e5dea638",
+                "nextSectionId": "a6b89aff-97a2-4c83-9045-f6f0da2a4df3",
+                "description": "Recuar do armazém e tentar recuperar os registos no terminal da doca",
+                "consequences": []
+              }
+            ]
+          },
+          {
+            "id": "a6b89aff-97a2-4c83-9045-f6f0da2a4df3",
+            "bookId": "2bc25e09-4e87-4642-9285-e00b22697db6",
+            "number": 3,
+            "text": "Os ecrãs do terminal mostram que a doca foi isolada de propósito e alguém está a tentar apagar os logs da última hora.",
+            "type": "NORMAL",
+            "options": [
+              {
+                "id": "d009a9c6-d93d-4b60-bd3a-8b1306dc522a",
+                "nextSectionId": "773eceb4-d57b-4dbc-9b13-01f9153ea1f3",
+                "description": "Cruzar os logs recuperados com o manifesto do contentor violado",
+                "consequences": []
+              },
+              {
+                "id": "bb94fadb-b591-4e14-a0dd-69a7c0cd6ef0",
+                "nextSectionId": "a6cea557-1f96-4662-b509-b95e7cd62762",
+                "description": "Forçar a abertura da comporta de saída sob o aviso de alarme",
+                "consequences": []
+              }
+            ]
+          },
+          {
+            "id": "773eceb4-d57b-4dbc-9b13-01f9153ea1f3",
+            "bookId": "2bc25e09-4e87-4642-9285-e00b22697db6",
+            "number": 4,
+            "text": "Descobres que a falha em Fabian City foi provocada para encobrir o desvio de carga crítica. O sistema de defesa da doca ativa-se contra ti.",
+            "type": "NORMAL",
+            "options": [
+              {
+                "id": "94c8d646-f470-4027-937b-dc5362d4c550",
+                "nextSectionId": "4f5236ef-7ec6-41f6-a953-0e1bcdc022de",
+                "description": "Assumir o controlo do setor e abrir caminho até à extração limpa",
+                "consequences": []
+              },
+              {
+                "id": "910870bb-9669-4bc6-8707-6338dbf55134",
+                "nextSectionId": "a6cea557-1f96-4662-b509-b95e7cd62762",
+                "description": "Romper o bloqueio pela zona de patrulha para escapar da doca",
+                "consequences": []
+              }
+            ]
+          },
+          {
+            "id": "a6cea557-1f96-4662-b509-b95e7cd62762",
+            "bookId": "2bc25e09-4e87-4642-9285-e00b22697db6",
+            "number": 5,
+            "text": "Uma patrulha mercenária bloqueia a saída do setor enquanto os alarmes soam em toda a estação.",
+            "type": "NORMAL",
+            "options": [
+              {
+                "id": "5b8602e6-2558-46a4-ac26-7b1bf305e554",
+                "nextSectionId": "4f5236ef-7ec6-41f6-a953-0e1bcdc022de",
+                "description": "Neutralizar a patrulha e descolar com o casco ainda estável",
+                "consequences": []
+              },
+              {
+                "id": "b5944c7b-6956-4143-b5e1-5720bf4d4868",
+                "nextSectionId": "daf51bbd-3b81-4de5-bbbf-59f5e335c3d4",
+                "description": "Fugir de emergência pela conduta técnica sob fogo pesado",
+                "consequences": []
+              }
+            ]
+          },
+          {
+            "id": "4f5236ef-7ec6-41f6-a953-0e1bcdc022de",
+            "bookId": "2bc25e09-4e87-4642-9285-e00b22697db6",
+            "number": 6,
+            "text": "Consegues sair de Fabian City com as provas intactas e o casco funcional. A sombra sobre a estação fica exposta.",
+            "type": "ENDING",
+            "options": []
+          },
+          {
+            "id": "daf51bbd-3b81-4de5-bbbf-59f5e335c3d4",
+            "bookId": "2bc25e09-4e87-4642-9285-e00b22697db6",
+            "number": 7,
+            "text": "Escapas por pouco pela conduta técnica, mas os danos acumulados deixam a nave no limite antes do salto.",
+            "type": "ENDING",
+            "options": []
+          }
+        ],
+        "pageable": {
+          "pageNumber": 0,
+          "pageSize": 20,
+          "sort": {
+            "empty": true,
+            "sorted": false,
+            "unsorted": true
+          },
+          "offset": 0,
+          "paged": true,
+          "unpaged": false
+        },
+        "totalElements": 7,
+        "totalPages": 1,
+        "last": true,
+        "size": 20,
+        "number": 0,
+        "sort": {
+          "empty": true,
+          "sorted": false,
+          "unsorted": true
+        },
+        "numberOfElements": 7,
+        "first": true,
+        "empty": false
+      }
+order: 1000

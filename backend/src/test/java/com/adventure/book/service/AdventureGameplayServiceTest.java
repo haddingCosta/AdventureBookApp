@@ -13,6 +13,7 @@ import com.adventure.book.mapper.GameplayMapper;
 import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;
 import com.adventure.book.model.ConsequenceEntity;
+import com.adventure.book.model.ConsequenceType;
 import com.adventure.book.model.SectionOptionEntity;
 import com.adventure.book.model.UserEntity;
 import com.adventure.book.model.UserProgressEntity;
@@ -115,10 +116,64 @@ class AdventureGameplayServiceTest {
 	}
 
 	/**
-	 * Verifies that lethal health consequences cap health at zero and delegate death recording to ScoreService.
+	 * Verifies that gaining health increases player health while remaining alive.
 	 */
 	@Test
-	void makeChoice_shouldClampHealthToZeroAndRecordDeath_whenHealthReachesZero() {
+	void makeChoice_shouldIncreaseHealth_whenGainHealthConsequenceIsApplied() {
+		UUID bookId = UUID.randomUUID();
+		UUID userId = UUID.randomUUID();
+		UUID currentSectionId = UUID.randomUUID();
+		UUID nextSectionId = UUID.randomUUID();
+		UUID optionId = UUID.randomUUID();
+
+		UserEntity user = new UserEntity();
+		user.setId(userId);
+
+		BookSectionEntity currentSection = new BookSectionEntity();
+		currentSection.setId(currentSectionId);
+
+		BookSectionEntity nextSection = new BookSectionEntity();
+		nextSection.setId(nextSectionId);
+
+		ConsequenceEntity heal = new ConsequenceEntity();
+		heal.setType(ConsequenceType.GAIN_HEALTH);
+		heal.setValue("3");
+
+		SectionOptionEntity option = new SectionOptionEntity();
+		option.setId(optionId);
+		option.setSection(currentSection);
+		option.setNextSection(nextSection);
+		option.setConsequences(List.of(heal));
+
+		UserProgressEntity progress = new UserProgressEntity();
+		progress.setUser(user);
+		progress.setSection(currentSection);
+		progress.setHealth(50);
+
+		PlaySectionResponseDto expectedDto = new PlaySectionResponseDto(
+			bookId, nextSectionId, 4, "Recovered", "NORMAL", 53, List.of()
+		);
+
+		when(currentUserProvider.getCurrentUser()).thenReturn(user);
+		when(resourceLookup.getProgressOrThrow(userId, bookId)).thenReturn(progress);
+		when(optionRepository.findDetailById(optionId)).thenReturn(Optional.of(option));
+		when(sectionRepository.findWithOptionsById(nextSectionId)).thenReturn(Optional.of(nextSection));
+		when(progressRepository.save(progress)).thenReturn(progress);
+		when(gameplayMapper.toPlaySectionDto(progress, nextSection)).thenReturn(expectedDto);
+
+		PlaySectionResponseDto result = gameplayService.makeChoice(bookId, new MakeChoiceRequestDto(optionId));
+
+		assertEquals(expectedDto, result);
+		assertEquals(53, progress.getHealth());
+		verify(scoreService, never()).recordDeath(any());
+		verify(scoreService, never()).recordVictory(any());
+	}
+
+	/**
+	 * Verifies that lethal LOSE_HEALTH consequences clamp health at zero and record death.
+	 */
+	@Test
+	void makeChoice_shouldClampHealthToZeroAndRecordDeath_whenLoseHealthReachesZero() {
 		UUID bookId = UUID.randomUUID();
 		UUID userId = UUID.randomUUID();
 		UUID currentSectionId = UUID.randomUUID();
@@ -135,8 +190,8 @@ class AdventureGameplayServiceTest {
 		nextSection.setId(nextSectionId);
 
 		ConsequenceEntity lethalDamage = new ConsequenceEntity();
-		lethalDamage.setType("HEALTH");
-		lethalDamage.setValue("-150");
+		lethalDamage.setType(ConsequenceType.LOSE_HEALTH);
+		lethalDamage.setValue("150");
 
 		SectionOptionEntity option = new SectionOptionEntity();
 		option.setId(optionId);

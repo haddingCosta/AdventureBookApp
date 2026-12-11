@@ -7,6 +7,7 @@ import com.adventure.book.mapper.GameplayMapper;
 import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;
 import com.adventure.book.model.ConsequenceEntity;
+import com.adventure.book.model.ConsequenceType;
 import com.adventure.book.model.SectionOptionEntity;
 import com.adventure.book.model.UserEntity;
 import com.adventure.book.model.UserProgressEntity;
@@ -113,8 +114,11 @@ public class AdventureGameplayService {
 
 		int health = progress.getHealth();
 		for (ConsequenceEntity consequence : option.getConsequences()) {
-			if ("HEALTH".equalsIgnoreCase(consequence.getType())) {
-				health += Integer.parseInt(consequence.getValue().trim());
+			int delta = Integer.parseInt(consequence.getValue().trim());
+			if (consequence.getType() == ConsequenceType.LOSE_HEALTH) {
+				health -= Math.abs(delta);
+			} else if (consequence.getType() == ConsequenceType.GAIN_HEALTH) {
+				health += Math.abs(delta);
 			}
 		}
 		// Health cannot drop below zero; reaching zero ends the adventure in death.

@@ -1,4 +1,5 @@
 $kind: http-request
 url: "{{baseUrl}}/api/books/{{bookId}}/sections"
 method: GET
+examples: .resources/List Sections.resources/examples
 order: 4000

@@ -1,5 +1,8 @@
 package com.adventure.book.dto.requests;
 
+import com.adventure.book.model.SectionType;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -16,6 +19,7 @@ public class CreateSectionRequestDto  {
 	@NotBlank(message = "Section text must not be blank")
 	private String text;
 
-	@NotBlank(message = "Section type must not be blank")
-	private String type;
+	@NotNull(message = "Section type must not be empty")
+	@Enumerated(EnumType.STRING)
+	private SectionType type;
 }

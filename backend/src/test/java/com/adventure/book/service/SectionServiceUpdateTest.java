@@ -13,6 +13,7 @@ import com.adventure.book.exception.DuplicateResourceException;
 import com.adventure.book.mapper.SectionMapper;
 import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;
+import com.adventure.book.model.SectionType;
 import com.adventure.book.repository.BookSectionRepository;
 import com.adventure.book.repository.SectionOptionRepository;
 import java.util.List;
@@ -72,9 +73,9 @@ class SectionServiceUpdateTest {
 		mappedSection.setNumber(2);
 		mappedSection.setText("Updated text");
 
-		UpdateSectionRequestDto request = new UpdateSectionRequestDto(2, "Updated text", "NORMAL");
+		UpdateSectionRequestDto request = new UpdateSectionRequestDto(2, "Updated text", SectionType.NODE);
 		SectionResponseDto expectedResponse = new SectionResponseDto(
-			sectionId, bookId, 2, "Updated text", "NORMAL", List.of()
+			sectionId, bookId, 2, "Updated text", SectionType.NODE, List.of()
 		);
 
 		when(resourceLookup.getBookOrThrow(bookId)).thenReturn(book);
@@ -98,7 +99,7 @@ class SectionServiceUpdateTest {
 	void updateSection_shouldThrowNoSuchElement_whenBookNotFound() {
 		UUID bookId = UUID.randomUUID();
 		UUID sectionId = UUID.randomUUID();
-		UpdateSectionRequestDto request = new UpdateSectionRequestDto(2, "Updated text", "NORMAL");
+		UpdateSectionRequestDto request = new UpdateSectionRequestDto(2, "Updated text", SectionType.NODE);
 
 		when(resourceLookup.getBookOrThrow(bookId))
 			.thenThrow(new NoSuchElementException("Book not found: " + bookId));
@@ -130,7 +131,7 @@ class SectionServiceUpdateTest {
 		sectionInOtherBook.setBook(otherBook);
 		sectionInOtherBook.setNumber(1);
 
-		UpdateSectionRequestDto request = new UpdateSectionRequestDto(2, "Updated text", "NORMAL");
+		UpdateSectionRequestDto request = new UpdateSectionRequestDto(2, "Updated text", SectionType.NODE);
 
 		when(resourceLookup.getBookOrThrow(bookId)).thenReturn(book);
 		when(resourceLookup.getSectionInBookOrThrow(bookId, sectionId))
@@ -160,7 +161,7 @@ class SectionServiceUpdateTest {
 		existing.setNumber(1);
 		existing.setText("Old text");
 
-		UpdateSectionRequestDto request = new UpdateSectionRequestDto(3, "Updated text", "NORMAL");
+		UpdateSectionRequestDto request = new UpdateSectionRequestDto(3, "Updated text", SectionType.NODE);
 
 		when(resourceLookup.getBookOrThrow(bookId)).thenReturn(book);
 		when(resourceLookup.getSectionInBookOrThrow(bookId, sectionId)).thenReturn(existing);

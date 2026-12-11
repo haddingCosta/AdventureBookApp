@@ -3,6 +3,7 @@ package com.adventure.book.service;
 import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;
 import com.adventure.book.model.SectionOptionEntity;
+import com.adventure.book.model.SectionType;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -18,9 +19,6 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class BookStructureValidator {
-
-	private static final Set<String> BEGINNING_TYPES = Set.of("BEGINNING", "START", "INITIAL");
-	private static final Set<String> ENDING_TYPES = Set.of("ENDING", "END", "VICTORY", "DEATH");
 
 	/**
 	 * Validates a book and its complete section/option graph.
@@ -123,19 +121,13 @@ public class BookStructureValidator {
 	 * Checks whether a section represents the beginning of the adventure.
 	 */
 	public boolean isBeginningSection(BookSectionEntity section) {
-		if (section == null || section.getType() == null) {
-			return false;
-		}
-		return BEGINNING_TYPES.contains(section.getType().trim().toUpperCase());
+		return section != null && section.getType() == SectionType.BEGIN;
 	}
 
 	/**
 	 * Checks whether a section represents an ending of the adventure.
 	 */
 	public boolean isEndingSection(BookSectionEntity section) {
-		if (section == null || section.getType() == null) {
-			return false;
-		}
-		return ENDING_TYPES.contains(section.getType().trim().toUpperCase());
+		return section != null && section.getType() == SectionType.END;
 	}
 }
