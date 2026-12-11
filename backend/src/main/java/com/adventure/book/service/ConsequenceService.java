@@ -52,7 +52,7 @@ public class ConsequenceService {
 
 		ConsequenceEntity savedConsequence = consequenceRepository.save(consequence);
 		option.getConsequences().add(savedConsequence);
-		unpublishParentBook(option);
+		publicationPolicy.unpublishOnContentChange(option);
 		return sectionMapper.toConsequenceDto(savedConsequence);
 	}
 
@@ -69,13 +69,6 @@ public class ConsequenceService {
 			option.getConsequences().remove(consequence);
 		}
 		consequenceRepository.delete(consequence);
-		unpublishParentBook(option);
-	}
-
-	// Traverse up to the owning book to invalidate publication state after consequence changes.
-	private void unpublishParentBook(SectionOptionEntity option) {
-		if (option != null && option.getSection() != null && option.getSection().getBook() != null) {
-			publicationPolicy.unpublishOnContentChange(option.getSection().getBook());
-		}
+		publicationPolicy.unpublishOnContentChange(option);
 	}
 }

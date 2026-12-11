@@ -1,5 +1,6 @@
 package com.adventure.book.controller;
 
+import com.adventure.book.dto.BookSectionDto;
 import com.adventure.book.dto.SectionOptionDto;
 import com.adventure.book.dto.requests.CreateChoiceRequestDto;
 import com.adventure.book.dto.requests.UpdateOptionRequestDto;
@@ -10,9 +11,12 @@ import java.util.UUID;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -25,12 +29,11 @@ import org.springframework.web.bind.annotation.RestController;
  * Exposes endpoints to update and remove options within a book section.
  */
 @RestController
-@RequestMapping("/api/books/{bookId}sections/{sectionId}/options")
+@RequestMapping("/api/books/{bookId}/sections/{sectionId}/options")
 @RequiredArgsConstructor
 public class SectionOptionController {
 
 	private final SectionOptionService optionService;
-	private final SectionOptionService sectionOptionService;
 
 	/**
 	 * Updates an existing section option belonging to the specified book.
@@ -51,7 +54,7 @@ public class SectionOptionController {
 	 * @param request
 	 * @return
 	 */
-	@PostMapping("/{sectionId}/options")
+	@PostMapping()
 	@ResponseStatus(HttpStatus.CREATED)
 	@PreAuthorize("hasRole('ADMIN')")
 	public SectionResponseDto addOption(
@@ -61,7 +64,7 @@ public class SectionOptionController {
 		@PathVariable UUID sectionId,
 		@Valid @RequestBody CreateChoiceRequestDto request
 	) {
-		return sectionOptionService.addOption(bookId, sectionId, request);
+		return optionService.addOption(bookId, sectionId, request);
 	}
 
 	/**
@@ -71,5 +74,24 @@ public class SectionOptionController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable UUID bookId, @PathVariable UUID optionId) {
 		optionService.delete(bookId, optionId);
+	}
+
+	/**
+	 * List the options associated to a section
+	 *
+	 * @param bookId adventure book identifier
+	 * @param sectionId section identifier
+	 * @param pageable pagination control
+	 * @return the page with the options
+	 */
+	@GetMapping
+	public Page<SectionOptionDto> findAll(
+		@NotNull(message = "Book ID must not be null")
+		@PathVariable UUID bookId,
+		@NotNull(message = "Section ID must not be null")
+		@PathVariable UUID sectionId,
+		Pageable pageable
+	) {
+		return optionService.findAll(bookId, sectionId, pageable);
 	}
 }

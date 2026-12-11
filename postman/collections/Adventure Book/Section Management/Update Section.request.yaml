@@ -1,4 +1,15 @@
 $kind: http-request
 url: "{{baseUrl}}/api/books/{{bookId}}/sections/ {{sectionId}}"
 method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"number\": 1,\r
+
+    \    \"text\": \"Atracas na Doca 7 de Fabian City com os sensores a detetar interferência anómala junto ao cais de carga. Um sinal de emergência ecoa num canal privado.\",\r
+
+    \    \"type\": \"START\"\r
+
+    }"
 order: 6000

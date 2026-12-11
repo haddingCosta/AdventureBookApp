@@ -100,7 +100,7 @@ public class SectionService {
 			sectionMapper.toOptionEntity(request, section, nextSection)
 		);
 		section.getOptions().add(savedOption);
-		publicationPolicy.unpublishOnContentChange(section.getBook());
+		publicationPolicy.unpublishOnContentChange(section);
 		return sectionMapper.toSectionResponseDto(section);
 	}
 }

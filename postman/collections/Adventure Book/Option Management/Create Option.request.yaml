@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/books/{{bookId}}/sections/{{sectionId}}/options"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"description\": \"Investigar o armazém selado junto ao cais de carga\",\r
+
+    \    \"type\": \"OPTION\",\r
+
+    \    \"nextSectionId\": \"f988ed98-331d-4746-a5e6-5598450216d8\"\r
+
+    }"
+order: 2000

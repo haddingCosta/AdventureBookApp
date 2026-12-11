@@ -10,11 +10,13 @@ import com.adventure.book.model.SectionOptionEntity;
 import com.adventure.book.repository.SectionOptionRepository;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Manages creation, updates, and removal of section navigation and action options
+ * Manages listing, creation, updates, and removal of section navigation and action options
  * while preserving ownership boundaries and book publication state.
  */
 @Service
@@ -26,6 +28,16 @@ public class SectionOptionService {
 	private final SectionMapper sectionMapper;
 	private final BookPublicationPolicy publicationPolicy;
 	private final BookResourceLookup resourceLookup;
+
+	/**
+	 * Lists the options associated with a section within the specified book.
+	 */
+	public Page<SectionOptionDto> findAll(UUID bookId, UUID sectionId, Pageable pageable) {
+		// Verify section ownership under the target book before querying its options.
+		resourceLookup.getSectionInBookOrThrow(bookId, sectionId);
+		return optionRepository.findBySectionId(sectionId, pageable)
+			.map(sectionMapper::toOptionDto);
+	}
 
 	/**
 	 * Updates option metadata and target section within the same book.
@@ -40,7 +52,7 @@ public class SectionOptionService {
 		option.setNextSection(nextSection);
 
 		SectionOptionEntity savedOption = optionRepository.save(option);
-		unpublishParentBook(savedOption.getSection());
+		publicationPolicy.unpublishOnContentChange(savedOption);
 		return sectionMapper.toOptionDto(savedOption);
 	}
 
@@ -56,7 +68,7 @@ public class SectionOptionService {
 			section.getOptions().remove(option);
 		}
 		optionRepository.delete(option);
-		unpublishParentBook(section);
+		publicationPolicy.unpublishOnContentChange(section);
 	}
 
 	/**
@@ -71,14 +83,7 @@ public class SectionOptionService {
 			sectionMapper.toOptionEntity(request, section, nextSection)
 		);
 		section.getOptions().add(savedOption);
-		publicationPolicy.unpublishOnContentChange(section.getBook());
+		publicationPolicy.unpublishOnContentChange(section);
 		return sectionMapper.toSectionResponseDto(section);
-	}
-
-	// Guard against null parent references when invalidating book publication state.
-	private void unpublishParentBook(BookSectionEntity section) {
-		if (section != null && section.getBook() != null) {
-			publicationPolicy.unpublishOnContentChange(section.getBook());
-		}
 	}
 }

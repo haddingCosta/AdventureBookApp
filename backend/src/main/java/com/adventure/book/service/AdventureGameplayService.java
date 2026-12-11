@@ -7,12 +7,10 @@ import com.adventure.book.mapper.GameplayMapper;
 import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;
 import com.adventure.book.model.ConsequenceEntity;
-import com.adventure.book.model.ScoreEntity;
 import com.adventure.book.model.SectionOptionEntity;
 import com.adventure.book.model.UserEntity;
 import com.adventure.book.model.UserProgressEntity;
 import com.adventure.book.repository.BookSectionRepository;
-import com.adventure.book.repository.ScoreRepository;
 import com.adventure.book.repository.SectionOptionRepository;
 import com.adventure.book.repository.UserProgressRepository;
 import com.adventure.book.security.CurrentUserProvider;
@@ -26,8 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Orchestrates gameplay sessions, health consequences, death/ending outcomes,
- * persisted player progress, and score updates.
+ * Orchestrates gameplay sessions, health consequences, section transitions,
+ * and persisted player progress while delegating score tracking to {@link ScoreService}.
  */
 @Service
 @RequiredArgsConstructor
@@ -40,7 +38,7 @@ public class AdventureGameplayService {
 	private final BookSectionRepository sectionRepository;
 	private final SectionOptionRepository optionRepository;
 	private final UserProgressRepository progressRepository;
-	private final ScoreRepository scoreRepository;
+	private final ScoreService scoreService;
 	private final GameplayMapper gameplayMapper;
 	private final BookStructureValidator bookStructureValidator;
 	private final BookResourceLookup resourceLookup;
@@ -75,7 +73,7 @@ public class AdventureGameplayService {
 		progress.setHealth(initialHealth);
 
 		UserProgressEntity saved = progressRepository.save(progress);
-		score(user, true);
+		scoreService.recordRunStarted(user);
 		return gameplayMapper.toPlaySectionDto(saved, section);
 	}
 
@@ -90,7 +88,7 @@ public class AdventureGameplayService {
 
 	/**
 	 * Applies the selected option's health consequences, transitions to the next section,
-	 * and records death or victory when terminal conditions are reached.
+	 * and delegates death or victory recording to {@link ScoreService}.
 	 */
 	@Transactional
 	public PlaySectionResponseDto makeChoice(UUID bookId, MakeChoiceRequestDto request) {
@@ -107,7 +105,9 @@ public class AdventureGameplayService {
 		SectionOptionEntity option = optionRepository.findDetailById(request.optionId())
 			.orElseThrow(() -> new NoSuchElementException("Option not found: " + request.optionId()));
 
-		if (!option.getSection().getId().equals(progress.getSection().getId())) {
+		UUID currentSectionId = progress.getSection() != null ? progress.getSection().getId() : null;
+		UUID optionSectionId = option.getSection() != null ? option.getSection().getId() : null;
+		if (currentSectionId == null || !currentSectionId.equals(optionSectionId)) {
 			throw new IllegalArgumentException("Option does not belong to the current section.");
 		}
 
@@ -120,39 +120,20 @@ public class AdventureGameplayService {
 		// Health cannot drop below zero; reaching zero ends the adventure in death.
 		progress.setHealth(Math.max(0, health));
 
-		BookSectionEntity next = option.getNextSection() != null
-			? sectionRepository.findWithOptionsById(option.getNextSection().getId()).orElse(option.getNextSection())
+		UUID nextSectionId = option.getNextSection() != null ? option.getNextSection().getId() : null;
+		BookSectionEntity next = nextSectionId != null
+			? sectionRepository.findWithOptionsById(nextSectionId).orElse(option.getNextSection())
 			: progress.getSection();
 		progress.setSection(next);
 
 		UserProgressEntity saved = progressRepository.save(progress);
-		ScoreEntity score = score(progress.getUser(), false);
+		UUID playerId = progress.getUser() != null ? progress.getUser().getId() : userId;
 		if (saved.getHealth() <= 0) {
-			score.setDeaths(score.getDeaths() + 1);
-			scoreRepository.save(score);
+			scoreService.recordDeath(playerId);
 		} else if (bookStructureValidator.isEndingSection(next)) {
-			score.setVictories(score.getVictories() + 1);
-			scoreRepository.save(score);
+			scoreService.recordVictory(playerId);
 		}
 
 		return gameplayMapper.toPlaySectionDto(saved, next);
-	}
-
-	/**
-	 * Loads or initializes the user's score summary and optionally increments played books.
-	 */
-	private ScoreEntity score(UserEntity user, boolean incrementPlayed) {
-		ScoreEntity score = scoreRepository.findByUserId(user.getId()).orElseGet(() -> {
-			ScoreEntity newScore = new ScoreEntity();
-			newScore.setUser(user);
-			newScore.setBooksPlayed(0);
-			newScore.setVictories(0);
-			newScore.setDeaths(0);
-			return newScore;
-		});
-		if (incrementPlayed) {
-			score.setBooksPlayed(score.getBooksPlayed() + 1);
-		}
-		return scoreRepository.save(score);
 	}
 }

@@ -39,7 +39,17 @@ public class ScoreService {
 	}
 
 	/**
-	 * Records a completed book with a victory for the specified user.
+	 * Increments the played books counter when an adventure run starts.
+	 */
+	@Transactional
+	public void recordRunStarted(UserEntity user) {
+		ScoreEntity score = getOrCreateScore(user);
+		score.setBooksPlayed(score.getBooksPlayed() + 1);
+		scoreRepository.save(score);
+	}
+
+	/**
+	 * Records a victory outcome for the specified user.
 	 */
 	@Transactional
 	public ScoreResponseDto recordVictory(UUID userId) {
@@ -47,21 +57,17 @@ public class ScoreService {
 	}
 
 	/**
-	 * Records a completed book ending in defeat for the specified user.
+	 * Records a defeat outcome for the specified user.
 	 */
 	@Transactional
 	public ScoreResponseDto recordDeath(UUID userId) {
 		return recordOutcome(userId, Outcome.DEATH);
 	}
 
-	// Centralize initial score creation and outcome counter updates.
 	private ScoreResponseDto recordOutcome(UUID userId, Outcome outcome) {
 		UserEntity user = resourceLookup.getUserOrThrow(userId);
+		ScoreEntity score = getOrCreateScore(user);
 
-		ScoreEntity score = scoreRepository.findByUserId(userId)
-			.orElseGet(() -> createInitialScore(user));
-
-		score.setBooksPlayed(score.getBooksPlayed() + 1);
 		if (outcome == Outcome.VICTORY) {
 			score.setVictories(score.getVictories() + 1);
 		} else {
@@ -71,12 +77,14 @@ public class ScoreService {
 		return scoreMapper.toResponseDto(scoreRepository.save(score));
 	}
 
-	private ScoreEntity createInitialScore(UserEntity user) {
-		ScoreEntity score = new ScoreEntity();
-		score.setUser(user);
-		score.setBooksPlayed(0);
-		score.setVictories(0);
-		score.setDeaths(0);
-		return score;
+	private ScoreEntity getOrCreateScore(UserEntity user) {
+		return scoreRepository.findByUserId(user.getId()).orElseGet(() -> {
+			ScoreEntity score = new ScoreEntity();
+			score.setUser(user);
+			score.setBooksPlayed(0);
+			score.setVictories(0);
+			score.setDeaths(0);
+			return score;
+		});
 	}
 }

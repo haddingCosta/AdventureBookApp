@@ -62,8 +62,9 @@ public class UserProgressService {
 	@Transactional
 	public UserProgressDto advanceSection(UUID progressId, UUID nextSectionId, int updatedHealth) {
 		UserProgressEntity progress = resourceLookup.getProgressByIdOrThrow(progressId);
-
-		UUID bookId = progress.getBook() != null ? progress.getBook().getId() : null;
+		BookEntity book = progress.getBook();
+		UUID bookId = book != null ? book.getId() : null;
+		// Delegate ownership check and null handling for terminal options to lookup.
 		BookSectionEntity targetSection = resourceLookup.resolveTargetSection(bookId, nextSectionId);
 
 		progress.setSection(targetSection);
