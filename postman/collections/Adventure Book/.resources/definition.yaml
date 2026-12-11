@@ -3,3 +3,5 @@ variables:
   bookId: ""
   username: ""
   password: ""
+  sectionNumber: ""
+  sectionId: ""

@@ -23,4 +23,8 @@ public interface BookSectionRepository extends JpaRepository<BookSectionEntity, 
 
 	@EntityGraph(attributePaths = {"options"})
 	Optional<BookSectionEntity> findFirstByBookOrderByNumberAsc(BookEntity book);
+
+	Optional<BookSectionEntity> findByIdAndBookId(UUID id, UUID bookId);
+
+	boolean existsByBookIdAndNumberAndIdNot(UUID bookId, Integer number, UUID id);
 }

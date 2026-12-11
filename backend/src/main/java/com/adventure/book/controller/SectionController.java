@@ -3,6 +3,7 @@ package com.adventure.book.controller;
 import com.adventure.book.dto.BookSectionDto;
 import com.adventure.book.dto.requests.CreateChoiceRequestDto;
 import com.adventure.book.dto.requests.CreateSectionRequestDto;
+import com.adventure.book.dto.requests.UpdateSectionRequestDto;
 import com.adventure.book.dto.responses.SectionResponseDto;
 import com.adventure.book.service.SectionService;
 import jakarta.validation.Valid;
@@ -17,6 +18,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -50,16 +52,35 @@ public class SectionController {
 		return sectionService.addSection(bookId, request);
 	}
 
-	@PostMapping("/{sectionId}/options")
-	@ResponseStatus(HttpStatus.CREATED)
+	@GetMapping("/{sectionId}")
+	public BookSectionDto getSection(
+		@NotNull(message = "Book ID must not be null")
+		@PathVariable UUID bookId,
+		@NotNull(message = "Section ID must not be null")
+		@PathVariable UUID sectionId
+	) {
+		return sectionService.getSectionInsideBook(bookId, sectionId);
+	}
+
+	@GetMapping("/number/{number}")
+	public BookSectionDto getSectionByNumber(
+		@NotNull(message = "Book ID must not be null")
+		@PathVariable UUID bookId,
+		@NotNull(message = "Number must not be null")
+		@PathVariable int number
+	) {
+		return sectionService.getSectionInsideBook(bookId, number);
+	}
+
+	@PutMapping("/{sectionId}")
 	@PreAuthorize("hasRole('ADMIN')")
-	public SectionResponseDto addOption(
+	public SectionResponseDto updateSection(
 		@NotNull(message = "Book ID must not be null")
 		@PathVariable UUID bookId,
 		@NotNull(message = "Section ID must not be null")
 		@PathVariable UUID sectionId,
-		@Valid @RequestBody CreateChoiceRequestDto request
+		@Valid @RequestBody UpdateSectionRequestDto request
 	) {
-		return sectionService.addOption(bookId, sectionId, request);
+		return sectionService.updateSection(bookId, sectionId, request);
 	}
 }

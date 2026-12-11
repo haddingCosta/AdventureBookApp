@@ -5,7 +5,6 @@ import com.adventure.book.mapper.ScoreMapper;
 import com.adventure.book.model.ScoreEntity;
 import com.adventure.book.model.UserEntity;
 import com.adventure.book.repository.ScoreRepository;
-import com.adventure.book.repository.UserRepository;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -27,8 +26,8 @@ public class ScoreService {
 	}
 
 	private final ScoreRepository scoreRepository;
-	private final UserRepository userRepository;
 	private final ScoreMapper scoreMapper;
+	private final BookResourceLookup resourceLookup;
 
 	/**
 	 * Retrieves the score record for a user or throws when none exists.
@@ -55,9 +54,9 @@ public class ScoreService {
 		return recordOutcome(userId, Outcome.DEATH);
 	}
 
+	// Centralize initial score creation and outcome counter updates.
 	private ScoreResponseDto recordOutcome(UUID userId, Outcome outcome) {
-		UserEntity user = userRepository.findById(userId)
-			.orElseThrow(() -> new NoSuchElementException("User not found: " + userId));
+		UserEntity user = resourceLookup.getUserOrThrow(userId);
 
 		ScoreEntity score = scoreRepository.findByUserId(userId)
 			.orElseGet(() -> createInitialScore(user));

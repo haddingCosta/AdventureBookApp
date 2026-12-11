@@ -1,7 +1,7 @@
 $kind: http-request
-url: "{{baseUrl}}/api/books?page=0&size=10&sort=title,asc"
+url: "{{baseUrl}}/api/books?page=0&size={{pageSize}}&sort=title,asc"
 method: GET
 queryParams:
   page: "0"
-  size: "10"
+  size: "{{pageSize}}"
   sort: title,asc

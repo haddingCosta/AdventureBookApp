@@ -1,4 +1,7 @@
 $kind: http-request
-url: ""
+url: "{{baseUrl}}/api/users?page=0&size={{pageSize}}"
 method: GET
+queryParams:
+  page: "0"
+  size: "{{pageSize}}"
 order: 2000

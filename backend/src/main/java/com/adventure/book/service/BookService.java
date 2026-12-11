@@ -1,8 +1,8 @@
 package com.adventure.book.service;
 
-import com.adventure.book.dto.responses.BookResponseDto;
 import com.adventure.book.dto.requests.CreateBookRequestDto;
 import com.adventure.book.dto.requests.UpdateBookRequestDto;
+import com.adventure.book.dto.responses.BookResponseDto;
 import com.adventure.book.mapper.BookMapper;
 import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;
@@ -10,7 +10,6 @@ import com.adventure.book.model.SectionOptionEntity;
 import com.adventure.book.repository.BookRepository;
 import com.adventure.book.repository.BookSectionRepository;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +34,7 @@ public class BookService {
 	private final BookMapper bookMapper;
 	private final BookStructureValidator bookStructureValidator;
 	private final BookPublicationPolicy publicationPolicy;
+	private final BookResourceLookup resourceLookup;
 
 	/**
 	 * Returns a paginated list of all books.
@@ -47,7 +47,7 @@ public class BookService {
 	 * Retrieves a single book by ID or throws if not found.
 	 */
 	public BookResponseDto findById(UUID bookId) {
-		return bookMapper.toResponseDto(getBookOrThrow(bookId));
+		return bookMapper.toResponseDto(resourceLookup.getBookOrThrow(bookId));
 	}
 
 	/**
@@ -66,7 +66,7 @@ public class BookService {
 	 */
 	@Transactional
 	public BookResponseDto update(UUID bookId, UpdateBookRequestDto request) {
-		BookEntity book = getBookOrThrow(bookId);
+		BookEntity book = resourceLookup.getBookOrThrow(bookId);
 		bookMapper.updateEntity(book, request);
 		applyInitialHealthFallback(book);
 		publicationPolicy.unpublishOnContentChange(book);
@@ -78,7 +78,7 @@ public class BookService {
 	 */
 	@Transactional
 	public BookResponseDto publish(UUID bookId) {
-		BookEntity book = getBookOrThrow(bookId);
+		BookEntity book = resourceLookup.getBookOrThrow(bookId);
 		List<BookSectionEntity> sections = sectionRepository
 			.findByBookIdOrderByNumberAsc(bookId, Pageable.unpaged())
 			.getContent();
@@ -96,7 +96,7 @@ public class BookService {
 	 */
 	@Transactional
 	public BookResponseDto unpublish(UUID bookId) {
-		BookEntity book = getBookOrThrow(bookId);
+		BookEntity book = resourceLookup.getBookOrThrow(bookId);
 		book.setPublished(false);
 		return bookMapper.toResponseDto(bookRepository.save(book));
 	}
@@ -106,17 +106,13 @@ public class BookService {
 	 */
 	@Transactional
 	public void delete(UUID bookId) {
-		bookRepository.delete(getBookOrThrow(bookId));
+		bookRepository.delete(resourceLookup.getBookOrThrow(bookId));
 	}
 
+	// Ensure initialHealth is always populated before persisting or updating a book.
 	private void applyInitialHealthFallback(BookEntity book) {
 		if (book.getInitialHealth() == null) {
 			book.setInitialHealth(DEFAULT_INITIAL_HEALTH);
 		}
-	}
-
-	private BookEntity getBookOrThrow(UUID bookId) {
-		return bookRepository.findById(bookId)
-			.orElseThrow(() -> new NoSuchElementException("Book not found: " + bookId));
 	}
 }

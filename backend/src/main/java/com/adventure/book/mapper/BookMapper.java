@@ -1,5 +1,6 @@
 package com.adventure.book.mapper;
 
+import com.adventure.book.dto.requests.UpdateBookRequestDto;
 import com.adventure.book.dto.responses.BookResponseDto;
 import com.adventure.book.dto.requests.CreateBookRequestDto;
 import com.adventure.book.model.BookEntity;
@@ -12,10 +13,20 @@ import org.springframework.stereotype.Component;
 @Component
 public class BookMapper {
 
+	public BookEntity toEntity(UpdateBookRequestDto dto) {
+		BookEntity entity = new BookEntity();
+		updateEntity(entity, dto);
+		return entity;
+	}
+
 	public BookEntity toEntity(CreateBookRequestDto dto) {
 		BookEntity entity = new BookEntity();
 		updateEntity(entity, dto);
 		return entity;
+	}
+
+	public void updateEntity(BookEntity entity, UpdateBookRequestDto dto) {
+		updateEntity(entity,(CreateBookRequestDto) dto);
 	}
 
 	public void updateEntity(BookEntity entity, CreateBookRequestDto dto) {

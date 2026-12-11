@@ -1,0 +1,36 @@
+$kind: http-request
+name: Create Book
+url: "{{baseUrl}}/api/books"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"title\": \"A Sombra de Fabian City\",\r
+
+    \  \"level\": \"MEDIUM\",\r
+
+    \  \"author\": \"Hadding Gramson\",\r
+
+    \  \"initialHealth\": 100\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code >= 200 && pm.response.code < 300) {\r
+
+      \    const resBody = pm.response.text() ? JSON.parse(pm.response.text()) : {};\r
+
+      \    const bookId = resBody.id ?? resBody.bookId;\r
+
+      \r
+
+      \    if (bookId) {\r
+
+      \        pm.environment.set(\"bookId\", String(bookId));\r
+
+      \    }\r
+
+      }"
+    language: text/javascript
+order: 9000

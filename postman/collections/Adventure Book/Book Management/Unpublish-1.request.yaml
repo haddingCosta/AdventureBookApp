@@ -1,6 +1,6 @@
 $kind: http-request
 name: Unpublish
-url: "{{baseUrl}}/api/books/{{bookId}}/publish"
+url: "{{baseUrl}}/api/books/{{bookId}}/unpublish"
 method: PATCH
 auth:
   type: bearer

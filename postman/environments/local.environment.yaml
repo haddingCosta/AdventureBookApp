@@ -24,3 +24,9 @@ values:
     value: ''
   - key: adminPassword
     value: ''
+  - key: username
+    value: ''
+  - key: password
+    value: ''
+  - key: bookId
+    value: ''

@@ -1,7 +1,7 @@
 $kind: http-request
 description: ""
 url: "{{baseUrl}}/api/users"
-method: GET
+method: POST
 body:
   type: json
   content: "{\r
@@ -10,11 +10,55 @@ body:
 
     \  \"username\": \"hadding\",\r
 
-    \  \"email\": \"hadding@adventurebook.com\",\r
+    \  \"email\": \"haddinguss@gmail.com\",\r
 
     \  \"password\": \"StrongPassword123!\",\r
 
-    \  \"type\": \"PLAYER\"\r
+    \  \"type\": \"GAMER\"\r
 
     }"
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code >= 200 && pm.response.code < 300) {\r
+
+      \  const data = pm.response.json();\r
+
+      \  const userObj = data.user ?? data;\r
+
+      \  const resolvedUsername = userObj?.username;\r
+
+      \r
+
+      \  if (resolvedUsername) {\r
+
+      \    pm.environment.set(\"username\", resolvedUsername);\r
+
+      \  }\r
+
+      \r
+
+      \  if (pm.request.body?.mode === \"raw\" && pm.request.body.raw) {\r
+
+      \    try {\r
+
+      \      const reqBody = JSON.parse(pm.request.body.raw);\r
+
+      \      if (reqBody.password) {\r
+
+      \        pm.environment.set(\"password\", reqBody.password);\r
+
+      \        console.log(pm.environment.get(\"password\"));\r
+
+      \      }\r
+
+      \    } catch (e) {\r
+
+      \      console.warn(\"Request body is not valid JSON:\", e.message);\r
+
+      \    }\r
+
+      \  }\r
+
+      }"
+    language: text/javascript
 order: 1000

@@ -5,6 +5,7 @@ import com.adventure.book.dto.ConsequenceDto;
 import com.adventure.book.dto.requests.CreateChoiceRequestDto;
 import com.adventure.book.dto.requests.CreateSectionRequestDto;
 import com.adventure.book.dto.SectionOptionDto;
+import com.adventure.book.dto.requests.UpdateSectionRequestDto;
 import com.adventure.book.dto.responses.SectionResponseDto;
 import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;
@@ -21,11 +22,19 @@ public class SectionMapper {
 	public BookSectionEntity toSectionEntity(CreateSectionRequestDto request, BookEntity book) {
 		BookSectionEntity section = new BookSectionEntity();
 		section.setBook(book);
-		section.setNumber(request.number());
-		section.setText(request.text());
-		section.setType(request.type());
+		section.setNumber(request.getNumber());
+		section.setText(request.getText());
+		section.setType(request.getType());
 		return section;
 	}
+
+	public BookSectionEntity toSectionEntity(UpdateSectionRequestDto request, BookSectionEntity section) {
+		section.setNumber(request.getNumber());
+		section.setText(request.getText());
+		section.setType(request.getType());
+		return section;
+	}
+
 
 	public SectionOptionEntity toOptionEntity(
 		CreateChoiceRequestDto request,

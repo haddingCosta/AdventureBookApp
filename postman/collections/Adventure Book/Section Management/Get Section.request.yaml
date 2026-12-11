@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/api/books/{{bookId}}/sections/ {{sectionId}}"
+method: GET
+order: 5000

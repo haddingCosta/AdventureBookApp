@@ -1,21 +1,21 @@
 package com.adventure.book.service;
 
 import com.adventure.book.dto.SectionOptionDto;
+import com.adventure.book.dto.requests.CreateChoiceRequestDto;
 import com.adventure.book.dto.requests.UpdateOptionRequestDto;
+import com.adventure.book.dto.responses.SectionResponseDto;
 import com.adventure.book.mapper.SectionMapper;
 import com.adventure.book.model.BookSectionEntity;
 import com.adventure.book.model.SectionOptionEntity;
-import com.adventure.book.repository.BookSectionRepository;
 import com.adventure.book.repository.SectionOptionRepository;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Manages updates and removal of section navigation and action options while
- * preserving ownership boundaries and book publication state.
+ * Manages creation, updates, and removal of section navigation and action options
+ * while preserving ownership boundaries and book publication state.
  */
 @Service
 @RequiredArgsConstructor
@@ -23,17 +23,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class SectionOptionService {
 
 	private final SectionOptionRepository optionRepository;
-	private final BookSectionRepository sectionRepository;
 	private final SectionMapper sectionMapper;
 	private final BookPublicationPolicy publicationPolicy;
+	private final BookResourceLookup resourceLookup;
 
 	/**
 	 * Updates option metadata and target section within the same book.
 	 */
 	@Transactional
 	public SectionOptionDto update(UUID bookId, UUID optionId, UpdateOptionRequestDto request) {
-		SectionOptionEntity option = getOptionInBookOrThrow(bookId, optionId);
-		BookSectionEntity nextSection = resolveTargetSection(bookId, request.nextSectionId());
+		SectionOptionEntity option = resourceLookup.getOptionInBookOrThrow(bookId, optionId);
+		BookSectionEntity nextSection = resourceLookup.resolveTargetSection(bookId, request.nextSectionId());
 
 		option.setDescription(request.description());
 		option.setType(request.type());
@@ -49,8 +49,9 @@ public class SectionOptionService {
 	 */
 	@Transactional
 	public void delete(UUID bookId, UUID optionId) {
-		SectionOptionEntity option = getOptionInBookOrThrow(bookId, optionId);
+		SectionOptionEntity option = resourceLookup.getOptionInBookOrThrow(bookId, optionId);
 		BookSectionEntity section = option.getSection();
+		// Keep the in-memory collection consistent before deleting the entity.
 		if (section != null && section.getOptions() != null) {
 			section.getOptions().remove(option);
 		}
@@ -58,31 +59,26 @@ public class SectionOptionService {
 		unpublishParentBook(section);
 	}
 
+	/**
+	 * Adds a new option to a section within the specified book and updates publication state.
+	 */
+	@Transactional
+	public SectionResponseDto addOption(UUID bookId, UUID sectionId, CreateChoiceRequestDto request) {
+		BookSectionEntity section = resourceLookup.getSectionInBookOrThrow(bookId, sectionId);
+		BookSectionEntity nextSection = resourceLookup.resolveTargetSection(bookId, request.nextSectionId());
+
+		SectionOptionEntity savedOption = optionRepository.save(
+			sectionMapper.toOptionEntity(request, section, nextSection)
+		);
+		section.getOptions().add(savedOption);
+		publicationPolicy.unpublishOnContentChange(section.getBook());
+		return sectionMapper.toSectionResponseDto(section);
+	}
+
+	// Guard against null parent references when invalidating book publication state.
 	private void unpublishParentBook(BookSectionEntity section) {
 		if (section != null && section.getBook() != null) {
 			publicationPolicy.unpublishOnContentChange(section.getBook());
 		}
-	}
-
-	private SectionOptionEntity getOptionInBookOrThrow(UUID bookId, UUID optionId) {
-		SectionOptionEntity option = optionRepository.findById(optionId)
-			.orElseThrow(() -> new NoSuchElementException("Section option not found: " + optionId));
-
-		UUID ownerBookId = option.getSection() != null && option.getSection().getBook() != null
-			? option.getSection().getBook().getId()
-			: null;
-		if (!bookId.equals(ownerBookId)) {
-			throw new IllegalArgumentException("Section option does not belong to the specified book.");
-		}
-		return option;
-	}
-
-	private BookSectionEntity resolveTargetSection(UUID bookId, UUID nextSectionId) {
-		if (nextSectionId == null) {
-			return null;
-		}
-		return sectionRepository.findById(nextSectionId)
-			.filter(target -> target.getBook() != null && bookId.equals(target.getBook().getId()))
-			.orElseThrow(() -> new IllegalArgumentException("Invalid nextSectionId: " + nextSectionId));
 	}
 }

@@ -7,8 +7,8 @@ body:
     client_id: "{{clientId}}"
     client_secret: "{{clientSecret}}"
     grant_type: password
-    username: "{{adminUsername}}"
-    password: "{{adminPassword}}"
+    username: "{{username}}"
+    password: "{{password}}"
 scripts:
   - type: afterResponse
     code: |

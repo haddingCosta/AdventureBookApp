@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/books/{{bookId}}/sections"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"number\": 7,\r
+
+    \  \"text\": \"Escapas por pouco pela conduta técnica, mas os danos acumulados deixam a nave no limite antes do salto.\",\r
+
+    \  \"type\": \"ENDING\"\r
+
+    }"
+order: 1000

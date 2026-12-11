@@ -1,5 +1,9 @@
 package com.adventure.book.dto.responses;
 
+import com.adventure.book.model.UserType;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+
 import java.util.UUID;
 
 /**
@@ -10,6 +14,7 @@ public record UserResponseDto(
 	String name,
 	String username,
 	String email,
-	String type
+	@Enumerated(EnumType.STRING)
+	UserType type
 ) {
 }

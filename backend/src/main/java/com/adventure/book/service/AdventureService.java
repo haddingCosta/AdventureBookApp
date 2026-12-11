@@ -1,8 +1,8 @@
 package com.adventure.book.service;
 
 import com.adventure.book.dto.AdventureImportDto;
-import com.adventure.book.dto.responses.BookResponseDto;
 import com.adventure.book.dto.requests.CreateBookRequestDto;
+import com.adventure.book.dto.responses.BookResponseDto;
 import com.adventure.book.mapper.BookMapper;
 import com.adventure.book.model.BookEntity;
 import com.adventure.book.model.BookSectionEntity;
@@ -51,9 +51,9 @@ public class AdventureService {
 			List<BookSectionEntity> sections = request.sections().stream().map(dto -> {
 				BookSectionEntity section = new BookSectionEntity();
 				section.setBook(savedBook);
-				section.setNumber(dto.number());
-				section.setText(dto.text());
-				section.setType(dto.type());
+				section.setNumber(dto.getNumber());
+				section.setText(dto.getText());
+				section.setType(dto.getType());
 				return section;
 			}).toList();
 			savedSections = sectionRepository.saveAll(sections);
